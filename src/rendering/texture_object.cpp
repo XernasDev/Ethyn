@@ -7,11 +7,6 @@
 
 namespace ethyn
 {
-    TextureObject::TextureObject(const std::string& path)
-        : TextureObject(Texture::load(path))
-    {
-    }
-
     TextureObject::TextureObject(Texture texture)
         : texture_(std::move(texture))
     {

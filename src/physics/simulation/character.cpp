@@ -24,7 +24,7 @@ namespace ethyn::physics
             const auto isFree = [&normals](Vector3 candidate)
             {
                 const float tolerance = length(candidate) * slidingTolerance;
-                return std::all_of(normals.begin(), normals.end(), [&](Vector3 normal)
+                return std::ranges::all_of(normals, [&](Vector3 normal)
                 {
                     return dot(candidate, normal) >= -tolerance;
                 });
@@ -278,10 +278,7 @@ namespace ethyn::physics
     std::optional<Character::Hit> Character::advance(Vector3 displacement)
     {
         const std::vector<Hit> hits = hitsAlong(displacement);
-        const auto first = std::min_element(hits.begin(), hits.end(), [](const Hit& a, const Hit& b)
-        {
-            return a.fraction < b.fraction;
-        });
+        const auto first = std::ranges::min_element(hits, {}, &Hit::fraction);
         if (first == hits.end())
         {
             position_ = position_ + displacement;

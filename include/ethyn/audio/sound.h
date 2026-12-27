@@ -1,10 +1,12 @@
 #pragma once
 
+#include <expected>
 #include <memory>
 #include <string>
 
 #include <ethyn/audio/play_options.h>
 #include <ethyn/audio/playback.h>
+#include <ethyn/core/error.h>
 
 namespace ethyn
 {
@@ -20,7 +22,7 @@ namespace ethyn
     public:
         Sound() = default;
 
-        static Sound load(const std::string& path, SoundStorage storage = SoundStorage::Loaded);
+        static std::expected<Sound, Error> load(const std::string& path, SoundStorage storage = SoundStorage::Loaded);
 
         bool isLoaded() const { return data_ != nullptr; }
 

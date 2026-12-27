@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(ethyn VERSION 0.1.0 LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -86,8 +86,8 @@ add_library(ethyn STATIC
 
 add_library(ethyn::ethyn ALIAS ethyn)
 
-# Public headers need C++20, whatever the standard of the target project.
-target_compile_features(ethyn PUBLIC cxx_std_20)
+# Public headers need C++23, whatever the standard of the target project.
+target_compile_features(ethyn PUBLIC cxx_std_23)
 
 # raylib is an implementation detail: public headers must never include it.
 target_include_directories(ethyn

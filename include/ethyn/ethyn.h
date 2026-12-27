@@ -6,6 +6,7 @@
 #include <ethyn/audio/sound.h>
 #include <ethyn/audio/sound_group.h>
 #include <ethyn/core/engine.h>
+#include <ethyn/core/error.h>
 #include <ethyn/core/surface.h>
 #include <ethyn/core/surface_object.h>
 #include <ethyn/core/window.h>

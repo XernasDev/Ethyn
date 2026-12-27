@@ -1,12 +1,12 @@
 #include <ethyn/audio/sound.h>
 
-#include <stdexcept>
 #include <vector>
 
 #include <raylib.h>
 
 #include "audio/mixer.h"
 #include "audio/voice.h"
+#include "core/load_error.h"
 #include "core/resource_cache.h"
 
 namespace ethyn
@@ -16,10 +16,6 @@ namespace ethyn
         Data(const std::string& path, SoundStorage storage)
             : path(path), storage(storage)
         {
-            if (storage == SoundStorage::Loaded)
-                loadSamples();
-            else
-                checkStream();
         }
 
         ~Data()
@@ -31,25 +27,30 @@ namespace ethyn
         Data(const Data&) = delete;
         Data& operator=(const Data&) = delete;
 
-        void loadSamples()
+        bool load()
+        {
+            return storage == SoundStorage::Loaded ? loadSamples() : checkStream();
+        }
+
+        bool loadSamples()
         {
             const Wave wave = LoadWave(path.c_str());
-            if (wave.frameCount == 0) fail();
+            if (wave.frameCount == 0) return false;
 
             if (mixer->hasDevice()) samples = LoadSoundFromWave(wave);
             UnloadWave(wave);
 
-            if (mixer->hasDevice() && samples.frameCount == 0) fail();
+            return !mixer->hasDevice() || samples.frameCount > 0;
         }
 
-        void checkStream() const
+        bool checkStream() const
         {
-            if (!FileExists(path.c_str())) fail();
-            if (!mixer->hasDevice()) return;
+            if (!FileExists(path.c_str())) return false;
+            if (!mixer->hasDevice()) return true;
 
             const ::Music music = LoadMusicStream(path.c_str());
             UnloadMusicStream(music);
-            if (music.frameCount == 0) fail();
+            return music.frameCount > 0;
         }
 
         void stopVoices() const
@@ -59,11 +60,6 @@ namespace ethyn
             voices.clear();
         }
 
-        [[noreturn]] void fail() const
-        {
-            throw std::runtime_error("ethyn::Sound: failed to load '" + path + "'");
-        }
-
         std::shared_ptr<Mixer> mixer = Mixer::open();
         std::string  path;
         SoundStorage storage;
@@ -71,16 +67,23 @@ namespace ethyn
         mutable std::vector<std::shared_ptr<Voice>> voices;
     };
 
-    Sound Sound::load(const std::string& path, SoundStorage storage)
+    std::expected<Sound, Error> Sound::load(const std::string& path, SoundStorage storage)
     {
         static ResourceCache<Data> loadedSounds;
         static ResourceCache<Data> streamedSounds;
 
-        Sound sound;
-        sound.data_ = (storage == SoundStorage::Loaded ? loadedSounds : streamedSounds).get(path, [&]
+        const auto data = (storage == SoundStorage::Loaded ? loadedSounds : streamedSounds).get(path, [&] -> Loaded<Data>
         {
-            return std::make_shared<const Data>(path, storage);
+            const auto loaded = std::make_shared<Data>(path, storage);
+            if (!loaded->load())
+                return loadError("ethyn::Sound: failed to load '" + path + "'");
+
+            return loaded;
         });
+        if (!data) return std::unexpected(data.error());
+
+        Sound sound;
+        sound.data_ = *data;
         return sound;
     }
 

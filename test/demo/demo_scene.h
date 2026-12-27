@@ -18,7 +18,7 @@ class DemoScene : public ethyn::Scene
 public:
     void onAttach(ethyn::Render&) override
     {
-        const ethyn::Sound bounce = ethyn::Sound::load(ETHYN_TEST_ASSETS "/sounds/bounce.wav");
+        const ethyn::Sound bounce = ethyn::Sound::load(ETHYN_TEST_ASSETS "/sounds/bounce.wav").value();
 
         addLights(*this);
         addLandscape(*this);

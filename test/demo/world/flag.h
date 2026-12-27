@@ -24,7 +24,7 @@ inline void addFlag(ethyn::Scene& scene)
     addBlock(scene, "Flag pole", { 4.2f, 3.0f, -7.4f }, { 0.1f, 3.0f, 0.1f }, ethyn::colors::lightGray);
 
     // The colors stay those of the engine, only the vertices move.
-    const ethyn::ShaderMaterial wave(ethyn::Shader::lit().withVertex(ETHYN_TEST_ASSETS "/shaders/wave_vertex.glsl"), {
+    const ethyn::ShaderMaterial wave(ethyn::Shader::lit().withVertex(ETHYN_TEST_ASSETS "/shaders/wave_vertex.glsl").value(), {
         { "baseColor", ethyn::colors::red },
         { "waveHeight", 0.2f },
     });

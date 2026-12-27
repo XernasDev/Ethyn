@@ -1,9 +1,11 @@
 #pragma once
 
+#include <expected>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include <ethyn/core/error.h>
 #include <ethyn/math/vector2.h>
 
 namespace ethyn
@@ -12,7 +14,7 @@ namespace ethyn
     class Model
     {
     public:
-        static Model load(const std::string& path);   // glTF or OBJ
+        static std::expected<Model, Error> load(const std::string& path);   // glTF or OBJ
 
         static Model rectangle(float width, float height);
         static Model rectangleOutline(float width, float height, float thickness);

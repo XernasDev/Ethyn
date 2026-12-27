@@ -44,7 +44,7 @@ namespace ethyn::physics
 
     void World::remove(const Body& body)
     {
-        const auto found = std::find_if(bodies_.begin(), bodies_.end(), [&body](const std::unique_ptr<Body>& p)
+        const auto found = std::ranges::find_if(bodies_, [&body](const std::unique_ptr<Body>& p)
         {
             return p.get() == &body;
         });
@@ -133,8 +133,7 @@ namespace ethyn::physics
         const auto addContact = [&](Body* other)
         {
             const Contact contact{ &character, other }, mirrored{ other, &character };
-            if (std::find(currentContacts_.begin(), currentContacts_.end(), contact) == currentContacts_.end()
-                && std::find(currentContacts_.begin(), currentContacts_.end(), mirrored) == currentContacts_.end())
+            if (!std::ranges::contains(currentContacts_, contact) && !std::ranges::contains(currentContacts_, mirrored))
                 currentContacts_.push_back(contact);
         };
 
@@ -162,7 +161,7 @@ namespace ethyn::physics
     {
         const auto missingFrom = [](const std::vector<Contact>& others, const Contact& contact)
         {
-            return std::none_of(others.begin(), others.end(), [&contact](const Contact& other)
+            return std::ranges::none_of(others, [&contact](const Contact& other)
             {
                 return other == contact || other == Contact{ contact.second, contact.first };
             });
@@ -177,7 +176,7 @@ namespace ethyn::physics
 
         const auto isRemoved = [this](const Body* body)
         {
-            return std::any_of(removedBodies_.begin(), removedBodies_.end(), [body](const std::unique_ptr<Body>& p)
+            return std::ranges::any_of(removedBodies_, [body](const std::unique_ptr<Body>& p)
             {
                 return p.get() == body;
             });

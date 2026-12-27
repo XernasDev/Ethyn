@@ -1,5 +1,6 @@
 #pragma once
 
+#include <expected>
 #include <memory>
 #include <string>
 
@@ -12,7 +13,7 @@ namespace ethyn
     struct ShaderAccess
     {
         static const ::Shader& raylibShader(const Shader& shader);
-        static Shader compile(const std::string& vertexCode, const std::string& fragmentCode, const std::string& name);
+        static std::expected<Shader, Error> compile(const std::string& vertexCode, const std::string& fragmentCode, const std::string& name);
         static Shader builtIn(std::weak_ptr<const Shader::Data>& cache, const char* fragmentCode, const std::string& name);
 
         static void warnIfUnused(const Shader& shader, const std::string& name);

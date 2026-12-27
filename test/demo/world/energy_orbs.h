@@ -40,7 +40,7 @@ private:
 
 inline void addEnergyOrb(ethyn::Scene& scene, ethyn::Vector3 position, ethyn::Color glowColor, float bandCount)
 {
-    const ethyn::ShaderMaterial energy(ethyn::Shader::load(ETHYN_TEST_ASSETS "/shaders/energy.glsl"), {
+    const ethyn::ShaderMaterial energy(ethyn::Shader::load(ETHYN_TEST_ASSETS "/shaders/energy.glsl").value(), {
         { "baseColor", ethyn::colors::darkGray },
         { "glowColor", glowColor },
         { "bandCount", bandCount },
