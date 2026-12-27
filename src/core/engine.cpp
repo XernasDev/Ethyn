@@ -12,6 +12,11 @@
 
 namespace ethyn
 {
+    namespace
+    {
+        bool stopRequested = false;
+    }
+
     Engine::Engine(Window& window)
         : window_(window)
     {
@@ -27,14 +32,12 @@ namespace ethyn
 
     int Engine::run() const
     {
-        if (!window_.isOpen()) return 1;
-
         SetTargetFPS(targetFps_);
         Surface& surface = window_.surface();
         surface.resize(window_.width(), window_.height());
 
         float pendingTime = 0.0f;
-        while (window_.isOpen() && !window_.shouldClose())
+        while (!stopRequested && !window_.shouldClose())
         {
             if (IsWindowResized())
                 surface.resize(window_.width(), window_.height());
@@ -61,6 +64,12 @@ namespace ethyn
             if (showFps_) DrawFPS(10, 10);
             EndDrawing();
         }
+        stopRequested = false;
         return 0;
+    }
+
+    void Engine::stop()
+    {
+        stopRequested = true;
     }
 }

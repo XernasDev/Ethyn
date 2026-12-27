@@ -16,20 +16,14 @@ namespace ethyn
 
         if (!IsWindowReady())
             throw std::runtime_error("ethyn::Window: failed to create the window");
+
+        SetExitKey(KEY_NULL);   // raylib closes the window on Escape by default
     }
 
     Window::~Window()
     {
-        close();
-    }
-
-    void Window::close()
-    {
-        if (!open_) return;
-
-        surface_.clear();
+        surface_.clear();   // The scenes release their resources while the window still exists
         CloseWindow();
-        open_ = false;
     }
 
     int Window::width() const { return GetScreenWidth(); }

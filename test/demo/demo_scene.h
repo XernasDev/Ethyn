@@ -32,4 +32,9 @@ public:
 
         addHud(*this);
     }
+
+    void update(float) override
+    {
+        if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
+    }
 };
