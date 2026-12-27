@@ -1,6 +1,6 @@
 # Ethyn
 
-A small C++20 engine for 2D and 3D games, built on top of [raylib](https://github.com/raysan5/raylib).
+A small C++23 engine for 2D and 3D games, built on top of [raylib](https://github.com/raysan5/raylib).
 
 Scenes are made of actors, and actors are made of modules: a model, a camera, a light, a physics body, or your own.
 raylib stays an implementation detail, a game only ever includes Ethyn.
@@ -10,7 +10,7 @@ The engine is a work in progress: its API can still change between two commits.
 ## Requirements
 
 - CMake 3.20 or newer
-- A C++20 compiler (tested on Linux with GCC 13 and Clang 18)
+- A C++23 compiler (tested on Linux with GCC 16 and Clang 23)
 - raylib 6.0, downloaded and built by CMake when it is not installed
 
 On Linux, building raylib needs the X11 and OpenGL headers. On Debian and Ubuntu:
