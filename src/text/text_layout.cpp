@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 #include "text/constants.h"
@@ -55,7 +56,7 @@ namespace ethyn
                 case TextAlignment::Center: return -std::round(width * 0.5f);
                 case TextAlignment::Right:  return -std::round(width);
             }
-            return 0.0f;
+            std::unreachable();
         }
 
         void addGlyph(Geometry& geometry, const ::Font& atlas, int glyph, Vector2 pen)

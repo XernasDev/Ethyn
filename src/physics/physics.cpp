@@ -30,9 +30,10 @@ namespace ethyn
 
     std::optional<RaycastHit> Physics::raycast(Vector3 origin, Vector3 direction, float maxDistance) const
     {
-        const auto hit = world_->raycast(origin, direction, maxDistance);
-        if (!hit) return std::nullopt;
-        return RaycastHit{ hit->body->actor, hit->point, hit->normal, hit->distance };
+        return world_->raycast(origin, direction, maxDistance).transform([](const physics::RayHit& hit)
+        {
+            return RaycastHit{ hit.body->actor, hit.point, hit.normal, hit.distance };
+        });
     }
 
     physics::Body& Physics::addBody(const Module& module, Actor& actor, const Shape& shape)

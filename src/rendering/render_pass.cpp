@@ -1,6 +1,7 @@
 #include "rendering/render_pass.h"
 
 #include <array>
+#include <utility>
 
 #include <raymath.h>
 #include <rlgl.h>
@@ -85,7 +86,7 @@ namespace ethyn
             case Projection::Type::Orthographic: return static_cast<float>(scene_.render().height()) / camera_.projection.size;
             case Projection::Type::Screen:       return 1.0f;
         }
-        return 0.0f;
+        std::unreachable();
     }
 
     void RenderPass::drawMeshes(const Model& model, const Shader& shader, const Material* material, const Transform& transform) const

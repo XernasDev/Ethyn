@@ -49,7 +49,7 @@ namespace ethyn::physics
                 bounds[2 + axis * 2] = std::clamp((-extents[axis] - origin[axis]) / direction[axis], 0.0f, 1.0f);
                 bounds[3 + axis * 2] = std::clamp(( extents[axis] - origin[axis]) / direction[axis], 0.0f, 1.0f);
             }
-            std::sort(bounds.begin(), bounds.end());
+            std::ranges::sort(bounds);
 
             float previousSlope = slopeAt(0.0f);
             if (previousSlope >= 0.0f) return start;

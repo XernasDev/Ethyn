@@ -1,8 +1,8 @@
 #include "rendering/scene_renderer.h"
 
 #include <algorithm>
+#include <format>
 #include <stdexcept>
-#include <string>
 #include <vector>
 
 #include <ethyn/ecs/scene.h>
@@ -20,16 +20,12 @@ namespace ethyn
         {
             std::vector<Camera*> cameras = scene.all<Camera>();
             std::erase_if(cameras, [](const Camera* camera) { return !camera->active; });
-            std::stable_sort(cameras.begin(), cameras.end(), [](const Camera* a, const Camera* b)
-            {
-                return a->layer < b->layer;
-            });
+            std::ranges::stable_sort(cameras, {}, &Camera::layer);
 
-            for (std::size_t i = 1; i < cameras.size(); ++i)
-                if (cameras[i - 1]->layer == cameras[i]->layer)
-                    throw std::logic_error("ethyn::Camera: '" + cameras[i - 1]->actor().name() + "' and '"
-                                           + cameras[i]->actor().name() + "' are both active on layer "
-                                           + std::to_string(cameras[i]->layer));
+            const auto twin = std::ranges::adjacent_find(cameras, {}, &Camera::layer);
+            if (twin != cameras.end())
+                throw std::logic_error(std::format("ethyn::Camera: '{}' and '{}' are both active on layer {}",
+                                                   twin[0]->actor().name(), twin[1]->actor().name(), twin[0]->layer));
             return cameras;
         }
 
@@ -55,10 +51,7 @@ namespace ethyn
                     drawable->draw(pass);
             }
 
-            std::stable_sort(sorted.begin(), sorted.end(), [](const Entry& a, const Entry& b)
-            {
-                return a.depth < b.depth;
-            });
+            std::ranges::stable_sort(sorted, {}, &Entry::depth);
             for (const Entry& entry : sorted)
                 entry.drawable->draw(pass);
         }

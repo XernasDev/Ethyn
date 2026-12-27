@@ -23,8 +23,8 @@ namespace ethyn
         // Shape in the XY plane, a texture covers its bounding box.
         Model flatModel(const std::vector<Vector2>& points, std::vector<unsigned short> indices)
         {
-            const auto [left, right] = std::minmax_element(points.begin(), points.end(), [](Vector2 a, Vector2 b) { return a.x < b.x; });
-            const auto [bottom, top] = std::minmax_element(points.begin(), points.end(), [](Vector2 a, Vector2 b) { return a.y < b.y; });
+            const auto [left, right] = std::ranges::minmax_element(points, {}, &Vector2::x);
+            const auto [bottom, top] = std::ranges::minmax_element(points, {}, &Vector2::y);
             const float width  = std::max(right->x - left->x, 1e-6f);
             const float height = std::max(top->y - bottom->y, 1e-6f);
 
@@ -43,7 +43,7 @@ namespace ethyn
         {
             std::vector<unsigned short> indices;
             for (std::size_t i = 2; i < outline.size(); ++i)
-                for (const std::size_t corner : { std::size_t{ 0 }, i - 1, i })
+                for (const std::size_t corner : { 0uz, i - 1, i })
                     indices.push_back(static_cast<unsigned short>(corner));
             return flatModel(outline, std::move(indices));
         }

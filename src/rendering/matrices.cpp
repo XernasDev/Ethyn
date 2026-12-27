@@ -1,5 +1,7 @@
 #include "rendering/matrices.h"
 
+#include <utility>
+
 #include <raymath.h>
 
 #include <ethyn/ecs/scene.h>
@@ -57,6 +59,6 @@ namespace ethyn
             case Projection::Type::Screen:
                 return MatrixOrtho(0.0, width, height, 0.0, -farDistance, farDistance);
         }
-        return MatrixIdentity();
+        std::unreachable();
     }
 }
