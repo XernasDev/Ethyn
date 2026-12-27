@@ -1,0 +1,66 @@
+#include <ethyn/core/engine.h>
+
+#include <algorithm>
+#include <stdexcept>
+
+#include <raylib.h>
+
+#include "audio/mixer.h"
+#include "core/constants.h"
+#include "core/fixed_step_time.h"
+#include "input/fixed_step_input.h"
+
+namespace ethyn
+{
+    Engine::Engine(Window& window)
+        : window_(window)
+    {
+    }
+
+    void Engine::setFixedStep(float seconds)
+    {
+        if (seconds <= 0.0f)
+            throw std::invalid_argument("ethyn::Engine: the fixed step must be positive");
+
+        fixedStep_ = seconds;
+    }
+
+    int Engine::run() const
+    {
+        if (!window_.isOpen()) return 1;
+
+        SetTargetFPS(targetFps_);
+        Surface& surface = window_.surface();
+        surface.resize(window_.width(), window_.height());
+
+        float pendingTime = 0.0f;
+        while (window_.isOpen() && !window_.shouldClose())
+        {
+            if (IsWindowResized())
+                surface.resize(window_.width(), window_.height());
+
+            const float frameTime = GetFrameTime();
+            pendingTime += std::min(frameTime, maxCatchUpTime);
+
+            fixed_step_input::capture();
+            while (pendingTime >= fixedStep_)
+            {
+                fixed_step_input::beginStep();
+                surface.fixedUpdate(fixedStep_);
+                fixed_step_input::endStep();
+                pendingTime -= fixedStep_;
+            }
+            fixed_step_time::setFraction(pendingTime / fixedStep_);
+
+            surface.update(frameTime);
+            Mixer::update();
+            surface.render();
+
+            BeginDrawing();
+            surface.draw();
+            if (showFps_) DrawFPS(10, 10);
+            EndDrawing();
+        }
+        return 0;
+    }
+}

@@ -1,0 +1,15 @@
+#pragma once
+
+// Filled by CMake with the .glsl files of this folder.
+namespace ethyn::shaders
+{
+    inline constexpr const char* vertexHeader = R"glsl(@VERTEX_HEADER@)glsl";
+
+    inline constexpr const char* defaultVertex = R"glsl(@VERTEX_DEFAULT@)glsl";
+
+    inline constexpr const char* fragmentHeader = R"glsl(@FRAGMENT_HEADER@)glsl";
+
+    inline constexpr const char* flatFragment = R"glsl(@FRAGMENT_FLAT@)glsl";
+
+    inline constexpr const char* litFragment = R"glsl(@FRAGMENT_LIT@)glsl";
+}

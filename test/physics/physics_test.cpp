@@ -1,0 +1,41 @@
+#include <cstdio>
+
+#include "physics/checks.h"
+#include "physics/contact_tests.h"
+#include "physics/falling_tests.h"
+#include "physics/obstacle_tests.h"
+#include "physics/raycast_tests.h"
+#include "physics/rotation_tests.h"
+#include "physics/walking_tests.h"
+
+int main()
+{
+    testRotation();
+
+    testFallAndRest();
+    testFastFall();
+    testJump();
+    testCeiling();
+
+    testWalk();
+    testSeams();
+    testSlopes();
+    testSteepSlide();
+    testStairs();
+    testLedge();
+
+    testWalls();
+    testGroove();
+    testRoundObstacles();
+    testCharactersCollide();
+    testMovingBody();
+
+    testTriggers();
+    testContactsAreStable();
+    testRemoveDuringContact();
+
+    testRaycast();
+
+    if (failures == 0) std::puts("All physics checks passed");
+    return failures == 0 ? 0 : 1;
+}
