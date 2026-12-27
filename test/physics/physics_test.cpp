@@ -6,10 +6,12 @@
 #include "physics/obstacle_tests.h"
 #include "physics/raycast_tests.h"
 #include "physics/rotation_tests.h"
+#include "physics/vector_tests.h"
 #include "physics/walking_tests.h"
 
 int main()
 {
+    testVectors();
     testRotation();
 
     testFallAndRest();
