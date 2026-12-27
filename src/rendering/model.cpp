@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+#include "core/load_error.h"
 #include "core/require_window.h"
 #include "core/resource_cache.h"
 #include "rendering/constants.h"
@@ -39,21 +40,24 @@ namespace ethyn
         }
     }
 
-    Model Model::load(const std::string& path)
+    std::expected<Model, Error> Model::load(const std::string& path)
     {
         requireWindow("Model");
 
         static ResourceCache<Data> models;
 
-        Model model;
-        model.data_ = models.get(path, [&]
+        const auto data = models.get(path, [&] -> Loaded<Data>
         {
             const ::Model loaded = FileExists(path.c_str()) ? LoadModel(path.c_str()) : ::Model{};
             if (loaded.meshCount == 0)
-                throw std::runtime_error("ethyn::Model: failed to load '" + path + "'");
+                return loadError("ethyn::Model: failed to load '" + path + "'");
 
             return std::make_shared<const Data>(loaded);
         });
+        if (!data) return std::unexpected(data.error());
+
+        Model model;
+        model.data_ = *data;
         return model;
     }
 

@@ -1,9 +1,11 @@
 #pragma once
 
+#include <expected>
 #include <memory>
 #include <string>
 #include <variant>
 
+#include <ethyn/core/error.h>
 #include <ethyn/math/vector2.h>
 #include <ethyn/math/vector3.h>
 #include <ethyn/rendering/material/color.h>
@@ -30,9 +32,9 @@ namespace ethyn
     public:
         static Shader flat();
         static Shader lit();
-        static Shader load(const std::string& path);
+        static std::expected<Shader, Error> load(const std::string& path);
 
-        Shader withVertex(const std::string& path) const;   // The same colors on moved vertices
+        std::expected<Shader, Error> withVertex(const std::string& path) const;   // The same colors on moved vertices
 
     private:
         Shader() = default;

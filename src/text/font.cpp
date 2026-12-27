@@ -3,12 +3,13 @@
 #include <cmath>
 #include <iterator>
 #include <map>
-#include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include <raylib.h>
 
+#include "core/load_error.h"
 #include "core/require_window.h"
 #include "core/resource_cache.h"
 #include "text/constants.h"
@@ -40,19 +41,7 @@ namespace ethyn
 
     struct Font::Data
     {
-        explicit Data(const std::string& path)
-        {
-            int byteCount = 0;
-            unsigned char* bytes = LoadFileData(path.c_str(), &byteCount);
-            if (!bytes)
-                throw std::runtime_error("ethyn::Font: failed to load '" + path + "'");
-
-            file.assign(bytes, bytes + byteCount);
-            UnloadFileData(bytes);
-
-            if (!isFontFile(file))
-                throw std::runtime_error("ethyn::Font: '" + path + "' is not a TTF or OTF font");
-        }
+        explicit Data(std::vector<unsigned char> fontFile) : file(std::move(fontFile)) {}
 
         ~Data()
         {
@@ -84,14 +73,31 @@ namespace ethyn
         mutable std::map<int, ::Font> atlases;
     };
 
-    Font Font::load(const std::string& path)
+    std::expected<Font, Error> Font::load(const std::string& path)
     {
         requireWindow("Font");
 
         static ResourceCache<Data> fonts;
 
+        const auto data = fonts.get(path, [&] -> Loaded<Data>
+        {
+            int byteCount = 0;
+            unsigned char* bytes = LoadFileData(path.c_str(), &byteCount);
+            if (!bytes)
+                return loadError("ethyn::Font: failed to load '" + path + "'");
+
+            std::vector<unsigned char> file(bytes, bytes + byteCount);
+            UnloadFileData(bytes);
+
+            if (!isFontFile(file))
+                return loadError("ethyn::Font: '" + path + "' is not a TTF or OTF font");
+
+            return std::make_shared<const Data>(std::move(file));
+        });
+        if (!data) return std::unexpected(data.error());
+
         Font font;
-        font.data_ = fonts.get(path, [&] { return std::make_shared<const Data>(path); });
+        font.data_ = *data;
         return font;
     }
 

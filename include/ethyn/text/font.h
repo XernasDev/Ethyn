@@ -1,8 +1,10 @@
 #pragma once
 
+#include <expected>
 #include <memory>
 #include <string>
 
+#include <ethyn/core/error.h>
 #include <ethyn/math/vector2.h>
 
 namespace ethyn
@@ -13,7 +15,7 @@ namespace ethyn
     public:
         Font() = default;
 
-        static Font load(const std::string& path);
+        static std::expected<Font, Error> load(const std::string& path);
 
         Vector2 measure(const std::string& text, float size) const;
 

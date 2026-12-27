@@ -1,8 +1,10 @@
 #pragma once
 
+#include <expected>
 #include <memory>
 #include <string>
 
+#include <ethyn/core/error.h>
 #include <ethyn/math/vector2.h>
 
 namespace ethyn
@@ -20,7 +22,7 @@ namespace ethyn
     public:
         Texture() = default;
 
-        static Texture load(const std::string& path, TextureFilter filter = TextureFilter::Pixelated);
+        static std::expected<Texture, Error> load(const std::string& path, TextureFilter filter = TextureFilter::Pixelated);
 
         bool isLoaded() const { return data_ != nullptr; }
 

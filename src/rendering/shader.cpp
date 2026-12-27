@@ -7,6 +7,7 @@
 #include <raylib.h>
 #include <rlgl.h>
 
+#include "core/load_error.h"
 #include "core/require_window.h"
 #include "core/resource_cache.h"
 #include "rendering/shader_access.h"
@@ -44,13 +45,13 @@ namespace ethyn
 
     namespace
     {
-        std::string readCode(const std::string& path)
+        std::expected<std::string, Error> readCode(const std::string& path)
         {
             char* text = FileExists(path.c_str()) ? LoadFileText(path.c_str()) : nullptr;
             if (!text)
-                throw std::runtime_error("ethyn::Shader: failed to load '" + path + "'");
+                return loadError("ethyn::Shader: failed to load '" + path + "'");
 
-            const std::string code = text;
+            std::string code = text;
             UnloadFileText(text);
             return code;
         }
@@ -61,13 +62,13 @@ namespace ethyn
         return shader.data_->shader;
     }
 
-    Shader ShaderAccess::compile(const std::string& vertexCode, const std::string& fragmentCode, const std::string& name)
+    std::expected<Shader, Error> ShaderAccess::compile(const std::string& vertexCode, const std::string& fragmentCode, const std::string& name)
     {
         requireWindow("Shader");
 
         const ::Shader compiled = LoadShaderFromMemory((shaders::vertexHeader + vertexCode).c_str(), (shaders::fragmentHeader + fragmentCode).c_str());
         if (compiled.id == 0 || compiled.id == rlGetShaderIdDefault())
-            throw std::runtime_error("ethyn::Shader: failed to compile '" + name + "'");
+            return loadError("ethyn::Shader: failed to compile '" + name + "'");
 
         compiled.locs[SHADER_LOC_MATRIX_MVP]    = GetShaderLocation(compiled, "modelViewProjection");
         compiled.locs[SHADER_LOC_MATRIX_MODEL]  = GetShaderLocation(compiled, "model");
@@ -106,7 +107,10 @@ namespace ethyn
         shader.data_ = cache.lock();
         if (!shader.data_)
         {
-            shader = compile(shaders::defaultVertex, fragmentCode, name);
+            const auto compiled = compile(shaders::defaultVertex, fragmentCode, name);
+            if (!compiled) throw std::runtime_error(compiled.error().message);
+
+            shader = *compiled;
             cache = shader.data_;
         }
         return shader;
@@ -124,27 +128,37 @@ namespace ethyn
         return ShaderAccess::builtIn(cache, shaders::litFragment, "lit");
     }
 
-    Shader Shader::load(const std::string& path)
+    std::expected<Shader, Error> Shader::load(const std::string& path)
     {
         static ResourceCache<Data> shaders;
 
-        Shader shader;
-        shader.data_ = shaders.get(path, [&]
+        const auto data = shaders.get(path, [&]
         {
-            return ShaderAccess::compile(shaders::defaultVertex, readCode(path), path).data_;
+            return readCode(path)
+                .and_then([&](const std::string& code) { return ShaderAccess::compile(shaders::defaultVertex, code, path); })
+                .transform([](const Shader& compiled) { return compiled.data_; });
         });
+        if (!data) return std::unexpected(data.error());
+
+        Shader shader;
+        shader.data_ = *data;
         return shader;
     }
 
-    Shader Shader::withVertex(const std::string& path) const
+    std::expected<Shader, Error> Shader::withVertex(const std::string& path) const
     {
         static std::unordered_map<std::string, ResourceCache<Data>> shadersByFragment;
 
-        Shader shader;
-        shader.data_ = shadersByFragment[data_->fragmentCode].get(path, [&]
+        const auto data = shadersByFragment[data_->fragmentCode].get(path, [&]
         {
-            return ShaderAccess::compile(readCode(path), data_->fragmentCode, data_->name + " + " + path).data_;
+            return readCode(path)
+                .and_then([&](const std::string& code) { return ShaderAccess::compile(code, data_->fragmentCode, data_->name + " + " + path); })
+                .transform([](const Shader& compiled) { return compiled.data_; });
         });
+        if (!data) return std::unexpected(data.error());
+
+        Shader shader;
+        shader.data_ = *data;
         return shader;
     }
 }

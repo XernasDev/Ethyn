@@ -1,10 +1,9 @@
 #include <ethyn/rendering/material/texture.h>
 
-#include <stdexcept>
-
 #include <raylib.h>
 #include <rlgl.h>
 
+#include "core/load_error.h"
 #include "core/require_window.h"
 #include "core/resource_cache.h"
 #include "rendering/material/texture_access.h"
@@ -29,7 +28,7 @@ namespace ethyn
         Texture2D texture;
     };
 
-    Texture Texture::load(const std::string& path, TextureFilter filter)
+    std::expected<Texture, Error> Texture::load(const std::string& path, TextureFilter filter)
     {
         requireWindow("Texture");
 
@@ -38,17 +37,20 @@ namespace ethyn
 
         const bool smooth = filter == TextureFilter::Smooth;
 
-        Texture texture;
-        texture.data_ = (smooth ? smoothTextures : pixelatedTextures).get(path, [&]
+        const auto data = (smooth ? smoothTextures : pixelatedTextures).get(path, [&] -> Loaded<Data>
         {
             const Texture2D loaded = LoadTexture(path.c_str());
             if (loaded.id == 0)
-                throw std::runtime_error("ethyn::Texture: failed to load '" + path + "'");
+                return loadError("ethyn::Texture: failed to load '" + path + "'");
 
             SetTextureFilter(loaded, smooth ? TEXTURE_FILTER_BILINEAR : TEXTURE_FILTER_POINT);
             SetTextureWrap(loaded, TEXTURE_WRAP_CLAMP);
             return std::make_shared<const Data>(loaded);
         });
+        if (!data) return std::unexpected(data.error());
+
+        Texture texture;
+        texture.data_ = *data;
         return texture;
     }
 
