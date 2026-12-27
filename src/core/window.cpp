@@ -4,6 +4,8 @@
 
 #include <raylib.h>
 
+#include "core/logging.h"
+
 namespace ethyn
 {
     Window::Window(const char* title, int width, int height, bool resizable)
@@ -11,6 +13,7 @@ namespace ethyn
         if (IsWindowReady())
             throw std::logic_error("ethyn::Window: a window is already open (only one is supported)");
 
+        logging::apply();
         if (resizable) SetConfigFlags(FLAG_WINDOW_RESIZABLE);
         InitWindow(width, height, title);
 

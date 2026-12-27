@@ -36,6 +36,7 @@ configure_file(${ETHYN_SHADERS}/shader_sources.h.in ${ETHYN_GENERATED}/rendering
 add_library(ethyn STATIC
     src/core/engine.cpp
     src/core/fixed_step_time.cpp
+    src/core/logging.cpp
     src/core/surface.cpp
     src/core/window.cpp
 

@@ -4,6 +4,7 @@
 
 #include "audio/constants.h"
 #include "audio/voice.h"
+#include "core/logging.h"
 
 namespace ethyn
 {
@@ -14,6 +15,7 @@ namespace ethyn
 
     Mixer::Mixer()
     {
+        logging::apply();
         InitAudioDevice();
         SetAudioStreamBufferSizeDefault(streamBufferSize);
     }
