@@ -15,6 +15,8 @@ namespace ethyn
 
         int run() const;
 
+        static void stop();   // Ends run() once the current frame is over, callable from anywhere
+
     private:
         Window& window_;
         int     targetFps_ = 60;

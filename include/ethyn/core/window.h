@@ -18,13 +18,9 @@ namespace ethyn
 
         int width() const;
         int height() const;
-        bool isOpen() const { return open_; }
         bool shouldClose() const;
-
-        void close();
 
     private:
         Surface surface_;
-        bool open_ = true;
     };
 }
