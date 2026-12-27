@@ -64,13 +64,6 @@ namespace ethyn
             }
             return flatModel(sides, std::move(indices));
         }
-
-        Vector2 direction(Vector2 from, Vector2 to)
-        {
-            const Vector2 offset{ to.x - from.x, to.y - from.y };
-            const float length = std::hypot(offset.x, offset.y);
-            return length > 0.0f ? Vector2{ offset.x / length, offset.y / length } : Vector2{ 0.0f, 0.0f };
-        }
     }
 
     Model Model::rectangle(float width, float height)
@@ -149,17 +142,17 @@ namespace ethyn
         {
             const bool isFirst = i == 0 && !closed;
             const bool isLast  = i == count - 1 && !closed;
-            const Vector2 after  = direction(points[isLast ? i - 1 : i], points[isLast ? i : (i + 1) % count]);
-            const Vector2 before = isFirst ? after : direction(points[(i + count - 1) % count], points[i]);
+            const Vector2 after  = normalized(points[isLast ? i : (i + 1) % count] - points[isLast ? i - 1 : i]);
+            const Vector2 before = isFirst ? after : normalized(points[i] - points[(i + count - 1) % count]);
 
             // The corner lies on the bisector of both segments, farther as the angle gets sharper.
-            Vector2 bisector = direction({ 0.0f, 0.0f }, { -before.y - after.y, before.x + after.x });
+            Vector2 bisector = normalized(Vector2{ -before.y - after.y, before.x + after.x });
             if (bisector.x == 0.0f && bisector.y == 0.0f) bisector = { -after.y, after.x };
             const float cosine = bisector.x * -after.y + bisector.y * after.x;
             const float reach  = thickness * 0.5f * std::min(longestMiter, 1.0f / std::max(cosine, 1e-6f));
 
-            sides.push_back({ points[i].x + bisector.x * reach, points[i].y + bisector.y * reach });
-            sides.push_back({ points[i].x - bisector.x * reach, points[i].y - bisector.y * reach });
+            sides.push_back(points[i] + bisector * reach);
+            sides.push_back(points[i] - bisector * reach);
         }
         return bandShape(sides, closed);
     }

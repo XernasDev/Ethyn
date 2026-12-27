@@ -1,7 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <cmath>
 
 #include <ethyn/ethyn.h>
 
@@ -31,8 +30,7 @@ private:
 
     float distanceToPlayer() const
     {
-        const ethyn::Vector3 gap = player_->transform.position - actor().transform.position;
-        return std::hypot(gap.x, gap.y, gap.z);
+        return length(player_->transform.position - actor().transform.position);
     }
 
     ethyn::ShaderMaterial* material_ = nullptr;
