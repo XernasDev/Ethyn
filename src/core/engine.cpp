@@ -8,6 +8,7 @@
 #include "audio/mixer.h"
 #include "core/constants.h"
 #include "core/fixed_step_time.h"
+#include "core/logging.h"
 #include "input/fixed_step_input.h"
 
 namespace ethyn
@@ -71,5 +72,10 @@ namespace ethyn
     void Engine::stop()
     {
         stopRequested = true;
+    }
+
+    void Engine::setDebug(bool debug)
+    {
+        logging::setDebug(debug);
     }
 }

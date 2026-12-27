@@ -16,6 +16,7 @@ namespace ethyn
         int run() const;
 
         static void stop();   // Ends run() once the current frame is over, callable from anywhere
+        static void setDebug(bool debug);   // False also silences warnings and errors, from the call on: before the Window for all of them
 
     private:
         Window& window_;
