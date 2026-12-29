@@ -25,6 +25,7 @@ namespace ethyn
 
     private:
         friend class Sound;
+        friend class SoundSource;
 
         explicit Playback(std::shared_ptr<Voice> voice);
 

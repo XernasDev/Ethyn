@@ -5,12 +5,14 @@
 #include "demo/hud/hud.h"
 #include "demo/player/cameras.h"
 #include "demo/player/player.h"
+#include "demo/world/bouncing_ball.h"
 #include "demo/world/coins.h"
 #include "demo/world/energy_orbs.h"
 #include "demo/world/flag.h"
 #include "demo/world/landscape.h"
 #include "demo/world/lights.h"
 #include "demo/world/machines.h"
+#include "demo/world/shelf.h"
 
 // Everything the engine can do, in one scene. Each line below has its own file, in world/, player/ or hud/.
 class DemoScene : public ethyn::Scene
@@ -25,7 +27,9 @@ public:
         addMachines(*this, bounce);
         addEnergyOrbs(*this);
         addFlag(*this);
+        addShelf(*this);
         addCoins(*this, bounce);
+        addBouncingBall(*this, bounce);
 
         ethyn::Actor& player = addPlayer(*this, bounce);
         addCameras(*this, player);

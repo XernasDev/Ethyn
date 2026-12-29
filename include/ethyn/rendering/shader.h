@@ -25,6 +25,7 @@ namespace ethyn
     // Vertex shader, optional. It must write all of its outputs and gl_Position, which placeVertex() does from the space of the model:
     //   in       vertexPosition, vertexNormal (vec3), vertexUv (vec2)
     //   uniform  model, modelViewProjection, normalMatrix (mat4)
+    //   uniform  textureRepeat (vec2)
     //   out      worldPosition, normal (vec3), uv (vec2)
     //   function void placeVertex(vec3 position, vec3 normal)
     class Shader

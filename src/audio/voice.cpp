@@ -6,14 +6,14 @@
 
 namespace ethyn
 {
-    Voice::Voice(const ::Sound& samples, const PlayOptions& options)
-        : options_(options), alias_(LoadSoundAlias(samples)), stream_(alias_.stream)
+    Voice::Voice(const ::Sound& samples, const PlayOptions& options, const Placement& placement)
+        : options_(options), placement_(placement), alias_(LoadSoundAlias(samples)), stream_(alias_.stream)
     {
         start();
     }
 
-    Voice::Voice(const std::string& path, const PlayOptions& options)
-        : options_(options), music_(LoadMusicStream(path.c_str())), stream_(music_.stream)
+    Voice::Voice(const std::string& path, const PlayOptions& options, const Placement& placement)
+        : options_(options), placement_(placement), music_(LoadMusicStream(path.c_str())), stream_(music_.stream)
     {
         if (music_.frameCount == 0)
         {
@@ -33,8 +33,8 @@ namespace ethyn
     void Voice::start()
     {
         applyVolume();
+        applyPan();
         setPitch(options_.pitch);
-        setPan(options_.pan);
         PlayAudioStream(stream_);
         if (isStreamed()) UpdateMusicStream(music_);
     }
@@ -94,12 +94,27 @@ namespace ethyn
 
     void Voice::setPan(float pan)
     {
-        if (!finished_) SetAudioStreamPan(stream_, pan);
+        options_.pan = pan;
+        if (!finished_) applyPan();
+    }
+
+    void Voice::setPlacement(const Placement& placement)
+    {
+        placement_ = placement;
+        if (finished_) return;
+
+        applyVolume();
+        applyPan();
     }
 
     void Voice::applyVolume() const
     {
         const float groupVolume = options_.group ? options_.group->volume() : 1.0f;
-        SetAudioStreamVolume(stream_, options_.volume * groupVolume * Audio::volume());
+        SetAudioStreamVolume(stream_, options_.volume * placement_.volume * groupVolume * Audio::volume());
+    }
+
+    void Voice::applyPan() const
+    {
+        SetAudioStreamPan(stream_, options_.pan + placement_.pan);   // raylib keeps it between -1 and 1
     }
 }
