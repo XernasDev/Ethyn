@@ -116,6 +116,7 @@ namespace ethyn
         ShaderInputs inputs = ShaderAccess::inputs(shader);
         inputs.set("baseColor", colors::white);
         inputs.set("baseTexture", Texture{});
+        inputs.set("textureRepeat", Vector2{ 1.0f, 1.0f });
         return inputs;
     }
 

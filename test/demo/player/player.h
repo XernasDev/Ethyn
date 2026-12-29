@@ -5,6 +5,8 @@
 #include <ethyn/ethyn.h>
 
 #include "demo/player/block_builder.h"
+#include "demo/player/look_around.h"
+#include "demo/player/name_tag.h"
 #include "demo/shapes.h"
 
 // The character: how it is controlled and what it looks like.
@@ -17,19 +19,29 @@ public:
     void onStart() override
     {
         character_ = actor().get<ethyn::Character>();
+        lookAround_ = actor().get<LookAround>();
+        nameTag_ = scene().find("Name tag")->get<NameTag>();
         spawn_ = actor().transform.position;
     }
 
     void onFixedUpdate(float) override
     {
-        ethyn::Vector3 direction;
+        if (nameTag_->isEditing())
+        {
+            character_->walk({});
+            return;
+        }
+
+        const ethyn::Vector2 stick = ethyn::Input::leftStick();
+        ethyn::Vector3 direction { stick.x, 0.0f, stick.y };
         if (ethyn::Input::isPressing(ethyn::Key::W)) direction.z -= 1.0f;
         if (ethyn::Input::isPressing(ethyn::Key::S)) direction.z += 1.0f;
         if (ethyn::Input::isPressing(ethyn::Key::A)) direction.x -= 1.0f;
         if (ethyn::Input::isPressing(ethyn::Key::D)) direction.x += 1.0f;
-        character_->walk(direction * speed);
+        character_->walk(lookAround_->toWorld(direction) * speed);
 
-        if (ethyn::Input::hasPressed(ethyn::Key::Space) && character_->isGrounded())
+        const bool jumping = ethyn::Input::hasPressed(ethyn::Key::Space) || ethyn::Input::hasPressed(ethyn::GamepadButton::A);
+        if (jumping && character_->isGrounded())
         {
             character_->jump();
             sound_.play({ .volume = 0.4f, .pitch = 1.3f });
@@ -44,6 +56,8 @@ private:
 
     ethyn::Sound sound_;
     ethyn::Character* character_ = nullptr;
+    LookAround* lookAround_ = nullptr;
+    NameTag* nameTag_ = nullptr;
     ethyn::Vector3 spawn_;
 };
 
@@ -65,5 +79,6 @@ inline ethyn::Actor& addPlayer(ethyn::Scene& scene, const ethyn::Sound& sound)
     player.add<BlockBuilder>(sound);
 
     addLook(player);
+    addNameTag(player);
     return player;
 }

@@ -5,6 +5,7 @@
 #include <raylib.h>
 
 #include "audio/mixer.h"
+#include "audio/placement.h"
 #include "audio/voice.h"
 #include "core/load_error.h"
 #include "core/resource_cache.h"
@@ -89,12 +90,17 @@ namespace ethyn
 
     Playback Sound::play(const PlayOptions& options) const
     {
+        return play(options, Placement{});
+    }
+
+    Playback Sound::play(const PlayOptions& options, const Placement& placement) const
+    {
         if (!data_ || !data_->mixer->hasDevice()) return {};
 
         // raylib only loops streams without a gap.
         const bool streamed = data_->storage == SoundStorage::Streamed || options.loop;
-        const auto voice = streamed ? std::make_shared<Voice>(data_->path, options)
-                                    : std::make_shared<Voice>(data_->samples, options);
+        const auto voice = streamed ? std::make_shared<Voice>(data_->path, options, placement)
+                                    : std::make_shared<Voice>(data_->samples, options, placement);
 
         std::erase_if(data_->voices, [](const std::shared_ptr<Voice>& v) { return v->isFinished(); });
         data_->voices.push_back(voice);

@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include <ethyn/rendering/render.h>
+
 #include "core/fixed_step_time.h"
 
 namespace ethyn
@@ -52,11 +54,13 @@ namespace ethyn
 
     void Scene::runUpdate(float dt)
     {
-        stepFraction_ = fixed_step_time::fraction();
+        const bool paused = render_->paused;   // Changed by a module, it only counts from the next frame
+
+        if (!paused) stepFraction_ = fixed_step_time::fraction();
         root_->start();
-        root_->input();
-        root_->update(dt);
-        update(dt);
+        root_->input(paused);
+        root_->update(dt, paused);
+        if (!paused) update(dt);
         root_->removeDestroyed();
         root_->start();   // Actors added during this update are drawn right away
     }

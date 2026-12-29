@@ -28,22 +28,30 @@ namespace ethyn
             return ref;
         }
 
+        // Called from a running object, the destruction waits for the end of the current update.
         void remove(const SurfaceObject& object);
         void clear();
-        std::size_t count() const { return objects_.size(); }
+        std::size_t count() const { return objects_.size() - removedObjects_.size(); }
 
         void setBackground(Color color) { background_ = color; }
         Color background() const { return background_; }
 
-        void fixedUpdate(float step) const;
-        void update(float dt) const;   // Logic
-        void render() const;           // Render passes
-        void draw() const;             // Clear and final draw
+        void fixedUpdate(float step);
+        void update(float dt);   // Logic
+        void render();           // Render passes
+        void draw();             // Clear and final draw
 
-        void resize(int width, int height) const;
+        void resize(int width, int height);
 
     private:
-        std::vector<std::unique_ptr<SurfaceObject>> objects_;
+        template <class Call>
+        void forEachObject(const Call& call);
+
+        void destroyRemoved();
+
+        std::vector<std::unique_ptr<SurfaceObject>> objects_;          // A removed one leaves an empty place until the loop is over
+        std::vector<std::unique_ptr<SurfaceObject>> removedObjects_;   // Kept alive until the loop is over
+        bool running_ = false;
         Color background_ = colors::rayWhite;
     };
 }
