@@ -5,6 +5,7 @@
 #include <raylib.h>
 
 #include "core/logging.h"
+#include "core/require_window.h"
 
 namespace ethyn
 {
@@ -36,4 +37,12 @@ namespace ethyn
     {
         return WindowShouldClose();
     }
+
+    void Window::setFullscreen(bool fullscreen)
+    {
+        requireWindow("Window");
+        if (fullscreen != isFullscreen()) ToggleFullscreen();
+    }
+
+    bool Window::isFullscreen() { return IsWindowFullscreen(); }
 }
