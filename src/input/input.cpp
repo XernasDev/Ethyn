@@ -1,42 +1,43 @@
 #include <ethyn/input/input.h>
 
-#include <bitset>
-#include <cstddef>
 #include <utility>
 
 #include <raylib.h>
 
-#include "input/fixed_step_input.h"
+#include "core/require_window.h"
+#include "input/input_events.h"
+#include "input/key_codes.h"
 
 namespace ethyn
 {
     namespace
     {
-        constexpr std::size_t keyCount = std::to_underlying(Key::RightAlt) + 1;
+        Cursor hiddenCursor = Cursor::Hidden;
 
-        std::bitset<keyCount> pendingPresses;
-        std::bitset<keyCount> pendingReleases;
-        bool insideFixedStep = false;
+        Cursor currentCursor() { return IsCursorHidden() ? hiddenCursor : Cursor::Visible; }
 
-        // Key values match raylib's, which numbers mouse buttons separately from the keyboard.
-        static_assert(std::to_underlying(Key::MouseMiddle) == MOUSE_BUTTON_MIDDLE);
-        static_assert(std::to_underlying(Key::Num9) == KEY_NINE);
-        static_assert(std::to_underlying(Key::Z) == KEY_Z);
-        static_assert(std::to_underlying(Key::ArrowUp) == KEY_UP);
-        static_assert(std::to_underlying(Key::F12) == KEY_F12);
-        static_assert(std::to_underlying(Key::RightAlt) == KEY_RIGHT_ALT);
-
-        bool isMouseButton(int code) { return code <= MOUSE_BUTTON_MIDDLE; }
-
-        bool pressedThisFrame(int code)
+        void eraseLastCharacter(std::string& text)
         {
-            return isMouseButton(code) ? IsMouseButtonPressed(code) : IsKeyPressed(code);
-        }
+            const auto continuesCharacter = [](char byte) { return (byte & 0xC0) == 0x80; };   // UTF-8
 
-        bool releasedThisFrame(int code)
-        {
-            return isMouseButton(code) ? IsMouseButtonReleased(code) : IsKeyReleased(code);
+            while (!text.empty() && continuesCharacter(text.back())) text.pop_back();
+            if (!text.empty()) text.pop_back();
         }
+    }
+
+    bool Input::isPressing(Key key)
+    {
+        return isDown(std::to_underlying(key));
+    }
+
+    bool Input::hasPressed(Key key)
+    {
+        return InputEvents::current().pressedKeys[std::to_underlying(key)];
+    }
+
+    bool Input::hasReleased(Key key)
+    {
+        return InputEvents::current().releasedKeys[std::to_underlying(key)];
     }
 
     Vector2 Input::mousePosition()
@@ -45,43 +46,33 @@ namespace ethyn
         return { position.x, position.y };
     }
 
-    bool Input::isPressing(Key key)
-    {
-        const int code = std::to_underlying(key);
-        return isMouseButton(code) ? IsMouseButtonDown(code) : IsKeyDown(code);
-    }
+    Vector2 Input::mouseMovement() { return InputEvents::current().mouseMovement; }
+    float Input::mouseScroll() { return InputEvents::current().mouseScroll; }
 
-    bool Input::hasPressed(Key key)
+    void Input::setCursor(Cursor cursor)
     {
-        const int code = std::to_underlying(key);
-        return insideFixedStep ? pendingPresses[code] : pressedThisFrame(code);
-    }
+        requireWindow("Input");
+        if (cursor == currentCursor()) return;
 
-    bool Input::hasReleased(Key key)
-    {
-        const int code = std::to_underlying(key);
-        return insideFixedStep ? pendingReleases[code] : releasedThisFrame(code);
-    }
-
-    void fixed_step_input::capture()
-    {
-        for (std::size_t i = 0; i < keyCount; ++i)
+        if (currentCursor() == Cursor::Locked) EnableCursor();
+        switch (cursor)
         {
-            const int code = static_cast<int>(i);
-            if (pressedThisFrame(code)) pendingPresses.set(i);
-            if (releasedThisFrame(code)) pendingReleases.set(i);
+            case Cursor::Visible: ShowCursor(); return;
+            case Cursor::Hidden:  HideCursor(); break;
+            case Cursor::Locked:  DisableCursor(); break;
         }
+        hiddenCursor = cursor;
     }
 
-    void fixed_step_input::beginStep()
+    const std::string& Input::typedText()
     {
-        insideFixedStep = true;
+        return InputEvents::current().typedText;
     }
 
-    void fixed_step_input::endStep()
+    void Input::typeInto(std::string& text)
     {
-        insideFixedStep = false;
-        pendingPresses.reset();
-        pendingReleases.reset();
+        const InputEvents& events = InputEvents::current();
+        for (int i = 0; i < events.erasedCharacters; ++i) eraseLastCharacter(text);
+        text += events.typedText;
     }
 }

@@ -1,8 +1,11 @@
 #include <ethyn/rendering/render.h>
 
+#include <optional>
 #include <stdexcept>
 
 #include "core/raylib_conversions.h"
+#include "core/running_flag.h"
+#include "rendering/multisampled_framebuffer.h"
 #include "rendering/scene_renderer.h"
 
 namespace ethyn
@@ -10,6 +13,7 @@ namespace ethyn
     struct Render::Target
     {
         RenderTexture2D renderTexture{};
+        std::optional<MultisampledFramebuffer> multisampled;   // Empty without antialiasing
     };
 
     namespace
@@ -35,6 +39,7 @@ namespace ethyn
         if (target_->renderTexture.id == 0)
             throw std::runtime_error("ethyn::Render: failed to create the render texture");
 
+        setAntialiasing(true);
         size = { static_cast<float>(width), static_cast<float>(height) };
     }
 
@@ -59,6 +64,16 @@ namespace ethyn
     int Render::width() const { return target_->renderTexture.texture.width; }
     int Render::height() const { return target_->renderTexture.texture.height; }
 
+    void Render::setAntialiasing(bool enabled)
+    {
+        if (enabled == antialiasing()) return;
+
+        if (enabled) target_->multisampled.emplace(width(), height());
+        else         target_->multisampled.reset();
+    }
+
+    bool Render::antialiasing() const { return target_->multisampled.has_value(); }
+
     Vector2 Render::toLocal(Vector2 windowPoint) const
     {
         const float sx = size.x > 0.0f ? static_cast<float>(width())  / size.x : 1.0f;
@@ -70,14 +85,6 @@ namespace ethyn
     template <class Call>
     void Render::runScene(const Call& call)
     {
-        struct RunningFlag
-        {
-            explicit RunningFlag(bool& flag) : flag(flag) { flag = true; }
-            ~RunningFlag() { flag = false; }
-
-            bool& flag;
-        };
-
         const RunningFlag running(sceneRunning_);
         call();
     }
@@ -118,10 +125,14 @@ namespace ethyn
     {
         if (!scene_) return;
 
-        BeginTextureMode(target_->renderTexture);
+        const auto& multisampled = target_->multisampled;
+
+        BeginTextureMode(multisampled ? multisampled->target() : target_->renderTexture);
         ClearBackground(premultiplied(clearColor_));
         drawScene(*scene_);
         EndTextureMode();
+
+        if (multisampled) multisampled->resolveInto(target_->renderTexture);
     }
 
     void Render::draw() const
@@ -147,6 +158,7 @@ namespace ethyn
 
         UnloadRenderTexture(target_->renderTexture);   // only after the new one succeeded
         target_->renderTexture = fresh;
+        if (antialiasing()) target_->multisampled.emplace(width, height);
         size = { static_cast<float>(width), static_cast<float>(height) };
 
         if (scene_) scene_->onResize(width, height);

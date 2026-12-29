@@ -5,21 +5,24 @@
 #include "demo/hud/hud.h"
 #include "demo/player/cameras.h"
 #include "demo/player/player.h"
+#include "demo/world/bouncing_ball.h"
 #include "demo/world/coins.h"
 #include "demo/world/energy_orbs.h"
 #include "demo/world/flag.h"
 #include "demo/world/landscape.h"
 #include "demo/world/lights.h"
 #include "demo/world/machines.h"
+#include "demo/world/shelf.h"
 
-class QuitKey : public ethyn::Module
+class WindowKeys : public ethyn::Module
 {
 public:
-    QuitKey() { runsWhenPaused = true; }
+    WindowKeys() { runsWhenPaused = true; }
 
     void onInput() override
     {
         if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
+        if (ethyn::Input::hasPressed(ethyn::Key::F11)) ethyn::Window::setFullscreen(!ethyn::Window::isFullscreen());
     }
 };
 
@@ -36,12 +39,14 @@ public:
         addMachines(*this, bounce);
         addEnergyOrbs(*this);
         addFlag(*this);
+        addShelf(*this);
         addCoins(*this, bounce);
+        addBouncingBall(*this, bounce);
 
         ethyn::Actor& player = addPlayer(*this, bounce);
         addCameras(*this, player);
 
         addHud(*this);
-        add("Quit").add<QuitKey>();
+        add("Window keys").add<WindowKeys>();
     }
 };

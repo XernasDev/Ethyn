@@ -24,7 +24,16 @@ private:
 
 inline void addGround(ethyn::Scene& scene)
 {
-    addBlock(scene, "Ground", { 0.0f, -0.5f, 0.0f }, { 24.0f, 1.0f, 24.0f }, ethyn::colors::darkGreen);
+    const ethyn::Texture grass = ethyn::Texture::load(ETHYN_TEST_ASSETS "/textures/grass.png", { .repeat = true, .mipmaps = true }).value();
+
+    ethyn::TextureMaterial lawn(grass, ethyn::Shader::lit());
+    lawn.repeat = { 12.0f, 12.0f };
+
+    ethyn::Actor& ground = scene.add("Ground");
+    ground.transform.position = { 0.0f, -0.5f, 0.0f };
+    ground.transform.scale    = { 24.0f, 1.0f, 24.0f };
+    ground.add<ethyn::RenderingModule>(ethyn::Model::cube(1.0f), lawn);
+    ground.add<ethyn::Body>(ethyn::Box{});
 }
 
 // The character can climb the first one only.

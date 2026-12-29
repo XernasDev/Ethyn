@@ -11,9 +11,9 @@
 inline void addHelp(ethyn::Actor& hud)
 {
     ethyn::Actor& help = hud.addChild("Help");
-    help.transform.position = { 20.0f, 650.0f, 0.0f };
+    help.transform.position = { 20.0f, 614.0f, 0.0f };
 
-    auto& text = help.add<ethyn::Text>("WASD: walk\nSpace: jump\nClicks: add, remove a block\nTab: change camera\nEscape: quit", 20.0f, ethyn::colors::white);
+    auto& text = help.add<ethyn::Text>("WASD, left stick: walk\nSpace, A: jump\nMiddle click, right stick: look around\nEnter: change the name\nClicks: add, remove a block\nTab: change camera\nF11: fullscreen\nEscape: quit", 20.0f, ethyn::colors::white);
     text.setAlignment(ethyn::TextAlignment::Left);
 }
 

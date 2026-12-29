@@ -35,13 +35,20 @@ namespace ethyn
     {
         SetTargetFPS(targetFps_);
         Surface& surface = window_.surface();
-        surface.resize(window_.width(), window_.height());
+        int width = window_.width();
+        int height = window_.height();
+        surface.resize(width, height);
 
         float pendingTime = 0.0f;
         while (!stopRequested && !window_.shouldClose())
         {
-            if (IsWindowResized())
-                surface.resize(window_.width(), window_.height());
+            // IsWindowResized can miss Window::setFullscreen, which resizes in the middle of a frame.
+            if (window_.width() != width || window_.height() != height)
+            {
+                width = window_.width();
+                height = window_.height();
+                surface.resize(width, height);
+            }
 
             const float frameTime = GetFrameTime();
             pendingTime += std::min(frameTime, maxCatchUpTime);
