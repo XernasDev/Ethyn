@@ -7,6 +7,7 @@
 #include "demo/player/player.h"
 #include "demo/world/bouncing_ball.h"
 #include "demo/world/coins.h"
+#include "demo/world/crates.h"
 #include "demo/world/energy_orbs.h"
 #include "demo/world/flag.h"
 #include "demo/world/landscape.h"
@@ -39,6 +40,7 @@ public:
         addMachines(*this, bounce);
         addEnergyOrbs(*this);
         addFlag(*this);
+        addCrates(*this);
         addShelf(*this);
         addCoins(*this, bounce);
         addBouncingBall(*this, bounce);

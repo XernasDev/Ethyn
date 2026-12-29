@@ -36,7 +36,7 @@ inline void addGround(ethyn::Scene& scene)
     ground.add<ethyn::Body>(ethyn::Box{});
 }
 
-// The character can climb the first one only.
+// The player can climb the first one only.
 inline void addSlopes(ethyn::Scene& scene)
 {
     const ethyn::Vector3 size { 3.0f, 0.4f, 6.0f };

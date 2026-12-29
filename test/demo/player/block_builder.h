@@ -20,7 +20,7 @@ public:
         if (!placing && !removing) return;
 
         const auto hit = pointedSurface();
-        if (!hit || hit->actor->get<ethyn::Character>()) return;
+        if (!hit || hit->actor == &actor()) return;
 
         if (placing)
             place(hit->point + hit->normal * 0.5f);

@@ -13,12 +13,12 @@ inline void testTriggers()
     zone.onSeparate = [&](Body&) { ++left; };
     wire.onContact  = [&](Body&) { ++wireCrossed; };
 
-    Character& player = world.addCharacter({}, {});
+    MobileBody& player = addPlayer(world);
     run(world, 0.1f);
     player.walk({ 3.0f, 0.0f, 0.0f });
     run(world, 1.0f);
     check(entered == 1 && left == 0, "enters a trigger once", static_cast<float>(entered));
-    checkNear(player.position().x, 3.0f, 0.01f, "is not blocked by a trigger");
+    checkNear(feet(player).x, 3.0f, 0.01f, "is not blocked by a trigger");
     player.walk({ 90.0f, 0.0f, 0.0f });
     run(world, 0.2f);
     check(entered == 1 && left == 1, "leaves a trigger once", static_cast<float>(left));
@@ -30,7 +30,7 @@ inline void testContactsAreStable()
     World world;
     addFloor(world);
     world.addStatic(Box{ { 4.0f, 0.3f, 4.0f } }, { 4.0f, 0.15f, 0.0f });
-    Character& player = world.addCharacter({}, {});
+    MobileBody& player = addPlayer(world);
     int started = 0, ended = 0;
     player.onContact  = [&](Body&) { ++started; };
     player.onSeparate = [&](Body&) { ++ended; };
@@ -46,7 +46,7 @@ inline void testRemoveDuringContact()
     World world;
     addFloor(world);
     Body& coin = world.addTrigger(Sphere{ 0.3f }, { 1.0f, 0.5f, 0.0f });
-    Character& player = world.addCharacter({}, {});
+    MobileBody& player = addPlayer(world);
     int collected = 0;
     coin.onContact = [&](Body&) { ++collected; world.remove(coin); };
     player.walk({ 2.0f, 0.0f, 0.0f });

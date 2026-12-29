@@ -7,6 +7,8 @@
 #include <ethyn/math/vector3.h>
 #include <ethyn/physics/shape.h>
 
+#include "physics/simulation/collision.h"
+
 namespace ethyn
 {
     class Actor;
@@ -27,9 +29,11 @@ namespace ethyn::physics
         Transform transform() const { return { position_, rotation_, scale_ }; }
 
         void setPosition(Vector3 position) { position_ = position; }
-        void setTransform(const Transform& transform);
+        virtual void setTransform(const Transform& transform);
+        void teleport(const Transform& transform);   // Without carrying what stands on it
 
         const Shape& shape() const { return shape_; }
+        Collider collider() const { return makeCollider(shape_, transform()); }
         bool isTrigger() const { return trigger_; }
 
         Actor* actor   = nullptr;
@@ -43,16 +47,19 @@ namespace ethyn::physics
     protected:
         Body(const Shape& shape, Vector3 position, Quaternion rotation, bool trigger);
 
-        virtual Transform shapeTransform() const { return transform(); }
-
     private:
-        friend class Character;
+        friend class MobileBody;
         friend class World;
+
+        // How far this body took a point resting on it since the last step.
+        Vector3 displacementAt(Vector3 point) const;
 
         Shape      shape_;
         Vector3    position_;
         Quaternion rotation_;
         Vector3    scale_ { 1.0f, 1.0f, 1.0f };
+        Vector3    previousPosition_;
+        Quaternion previousRotation_;
         bool       trigger_;
     };
 }

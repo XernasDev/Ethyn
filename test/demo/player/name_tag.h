@@ -37,7 +37,7 @@ private:
 inline void addNameTag(ethyn::Actor& player)
 {
     ethyn::Actor& tag = player.addChild("Name tag");
-    tag.transform.position.y = 2.0f;
+    tag.transform.position.y = 1.2f;
     tag.add<ethyn::Text>("Player", 0.4f, ethyn::colors::white);
     tag.add<NameTag>();
 }

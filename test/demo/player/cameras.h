@@ -30,8 +30,8 @@ private:
 inline ethyn::Camera& addFollowCamera(ethyn::Actor& player)
 {
     ethyn::Actor& follow = player.addChild("Follow camera");
-    follow.transform.position = { 0.0f, 5.0f, 8.0f };
-    follow.transform.lookAt({ 0.0f, 1.0f, 0.0f });
+    follow.transform.position = { 0.0f, 4.2f, 8.0f };
+    follow.transform.lookAt({ 0.0f, 0.2f, 0.0f });
     return follow.add<ethyn::Camera>(ethyn::Projection::perspective(60.0f));
 }
 

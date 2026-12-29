@@ -7,7 +7,7 @@ namespace ethyn
 {
     namespace physics { class Body; }
 
-    // Detects characters without blocking them.
+    // Detects the bodies that have a mass, without blocking them.
     class Trigger : public Module
     {
     public:

@@ -4,7 +4,7 @@
 
 #include <ethyn/ecs/actor.h>
 #include <ethyn/ecs/module.h>
-#include <ethyn/physics/character.h>
+#include <ethyn/physics/body.h>
 
 #include "math/math3d.h"
 #include "physics/simulation/world.h"
@@ -38,35 +38,37 @@ namespace ethyn
 
     physics::Body& Physics::addBody(const Module& module, Actor& actor, const Shape& shape)
     {
-        physics::Body& body = world_->addStatic(shape, {});
-        body.setTransform(actor.worldTransform());
+        const Transform transform = actor.worldTransform();
+        physics::Body& body = world_->addStatic(shape, transform.position, transform.rotation);
         link(module, actor, body, nullptr);
         return body;
     }
 
     physics::Body& Physics::addTrigger(const Module& module, Actor& actor, const Shape& shape)
     {
-        physics::Body& body = world_->addTrigger(shape, {});
-        body.setTransform(actor.worldTransform());
+        const Transform transform = actor.worldTransform();
+        physics::Body& body = world_->addTrigger(shape, transform.position, transform.rotation);
         link(module, actor, body, nullptr);
         return body;
     }
 
-    physics::Character& Physics::addCharacter(const Module& module, Actor& actor, const CharacterSettings& settings)
+    physics::MobileBody& Physics::addMobileBody(const Module& module, Actor& actor, const Shape& shape, const BodySettings& settings)
     {
-        physics::Character& character = world_->addCharacter(settings, actor.transform.position);
-        link(module, actor, character, &character);
-        return character;
+        const Transform transform = actor.transform;
+        physics::MobileBody& body = world_->addMobile(shape, settings, transform.position, transform.rotation);
+        link(module, actor, body, &body);
+        return body;
     }
 
-    void Physics::link(const Module& module, Actor& actor, physics::Body& body, physics::Character* character)
+    void Physics::link(const Module& module, Actor& actor, physics::Body& body, physics::MobileBody* mobile)
     {
+        body.setTransform(actor.worldTransform());
         body.actor = &actor;
         body.owner = &actor;
         while (body.owner->parent()) body.owner = body.owner->parent();
         body.onContact  = [&actor](physics::Body& other) { actor.notifyContact(*other.actor); };
         body.onSeparate = [&actor](physics::Body& other) { actor.notifySeparation(*other.actor); };
-        links_.push_back({ &module, &actor, &body, character });
+        links_.push_back({ &module, &actor, &body, mobile });
     }
 
     void Physics::remove(const physics::Body& body)
@@ -80,29 +82,36 @@ namespace ethyn
         for (const Link& link : links_)
         {
             link.body->enabled = link.module->active;
-            if (link.character)
-                link.character->setPosition(link.actor->transform.position);
-            else
-                link.body->setTransform(link.actor->worldTransform());
+            link.body->setTransform(link.actor->worldTransform());
         }
 
         world_->move(dt);
 
         for (const Link& link : links_)
-            if (link.character) link.actor->transform.position = link.character->position();
+            if (link.mobile) link.actor->transform.position = link.mobile->position();
 
         world_->notifyContacts();
+    }
+
+    void Physics::teleport(const Actor& actor)
+    {
+        for (const Link& link : links_)
+        {
+            const Actor* ancestor = link.actor;
+            while (ancestor && ancestor != &actor) ancestor = ancestor->parent();
+            if (ancestor) link.body->teleport(link.actor->worldTransform());
+        }
     }
 
     void Physics::showTeleports()
     {
         for (const Link& link : links_)
         {
-            if (!link.character) continue;
+            if (!link.mobile) continue;
 
             const Vector3 position = link.actor->transform.position;
-            const bool teleported = length(position - link.character->position()) > 0.0f;
-            link.actor->glideFrom(teleported ? position : link.character->previousPosition());
+            const bool teleported = length(position - link.mobile->position()) > 0.0f;
+            link.actor->glideFrom(teleported ? position : link.mobile->previousPosition());
         }
     }
 }

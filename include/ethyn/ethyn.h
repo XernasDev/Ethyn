@@ -23,7 +23,6 @@
 #include <ethyn/math/vector2.h>
 #include <ethyn/math/vector3.h>
 #include <ethyn/physics/body.h>
-#include <ethyn/physics/character.h>
 #include <ethyn/physics/physics.h>
 #include <ethyn/physics/shape.h>
 #include <ethyn/physics/trigger.h>

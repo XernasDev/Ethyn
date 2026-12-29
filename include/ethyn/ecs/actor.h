@@ -56,7 +56,7 @@ namespace ethyn
         Transform smoothTransform() const;   // Where the actor is drawn in the world, between two fixed steps
         int worldLayer() const;
 
-        void teleport(Vector3 position);   // Shows it there at once, while a changed transform.position glides
+        void teleport(Vector3 position);   // Shows it there at once and leaves behind what it carries
 
         void destroy() { destroyed_ = true; }   // Removed with its children once the current update is over
 

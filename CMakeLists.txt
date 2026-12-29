@@ -60,13 +60,12 @@ add_library(ethyn STATIC
     src/audio/voice.cpp
 
     src/physics/body.cpp
-    src/physics/character.cpp
     src/physics/physics.cpp
     src/physics/trigger.cpp
 
     src/physics/simulation/body.cpp
-    src/physics/simulation/character.cpp
     src/physics/simulation/collision.cpp
+    src/physics/simulation/mobile_body.cpp
     src/physics/simulation/world.cpp
 
     src/text/font.cpp
