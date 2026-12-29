@@ -1,5 +1,7 @@
 #include <ethyn/rendering/material/texture.h>
 
+#include <map>
+
 #include <raylib.h>
 #include <rlgl.h>
 
@@ -28,23 +30,40 @@ namespace ethyn
         Texture2D texture;
     };
 
+    namespace
+    {
+        int raylibFilter(const TextureOptions& options)
+        {
+            if (options.filter == TextureFilter::Pixelated) return TEXTURE_FILTER_POINT;
+            return options.mipmaps ? TEXTURE_FILTER_TRILINEAR : TEXTURE_FILTER_BILINEAR;
+        }
+
+        void applyOptions(Texture2D& texture, const TextureOptions& options)
+        {
+            if (options.mipmaps) GenTextureMipmaps(&texture);
+            SetTextureFilter(texture, raylibFilter(options));   // After the mipmaps, which it takes into account
+            SetTextureWrap(texture, options.repeat ? TEXTURE_WRAP_REPEAT : TEXTURE_WRAP_CLAMP);
+        }
+    }
+
     std::expected<Texture, Error> Texture::load(const std::string& path, TextureFilter filter)
+    {
+        return load(path, TextureOptions{ .filter = filter });
+    }
+
+    std::expected<Texture, Error> Texture::load(const std::string& path, const TextureOptions& options)
     {
         requireWindow("Texture");
 
-        static ResourceCache<Data> pixelatedTextures;
-        static ResourceCache<Data> smoothTextures;
+        static std::map<TextureOptions, ResourceCache<Data>> texturesByOptions;
 
-        const bool smooth = filter == TextureFilter::Smooth;
-
-        const auto data = (smooth ? smoothTextures : pixelatedTextures).get(path, [&] -> Loaded<Data>
+        const auto data = texturesByOptions[options].get(path, [&] -> Loaded<Data>
         {
-            const Texture2D loaded = LoadTexture(path.c_str());
+            Texture2D loaded = LoadTexture(path.c_str());
             if (loaded.id == 0)
                 return loadError("ethyn::Texture: failed to load '" + path + "'");
 
-            SetTextureFilter(loaded, smooth ? TEXTURE_FILTER_BILINEAR : TEXTURE_FILTER_POINT);
-            SetTextureWrap(loaded, TEXTURE_WRAP_CLAMP);
+            applyOptions(loaded, options);
             return std::make_shared<const Data>(loaded);
         });
         if (!data) return std::unexpected(data.error());
