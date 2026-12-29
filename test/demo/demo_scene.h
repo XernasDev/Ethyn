@@ -36,5 +36,6 @@ public:
     void update(float) override
     {
         if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
+        if (ethyn::Input::hasPressed(ethyn::Key::F11)) ethyn::Window::setFullscreen(!ethyn::Window::isFullscreen());
     }
 };
