@@ -45,7 +45,7 @@ namespace ethyn
         void render() override;
         void draw() const override;
 
-        bool paused = false;   // Keeps displaying the scene without updating it
+        bool paused = false;   // Keeps displaying the scene, and only runs the modules with runsWhenPaused
 
     private:
         struct Target;

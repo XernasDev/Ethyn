@@ -108,9 +108,12 @@ namespace ethyn
             children_[i]->forEachRunningModule(call);
     }
 
-    void Actor::input()
+    void Actor::input(bool paused)
     {
-        forEachRunningModule([](Module& module) { module.onInput(); });
+        forEachRunningModule([paused](Module& module)
+        {
+            if (!paused || module.runsWhenPaused) module.onInput();
+        });
     }
 
     void Actor::fixedUpdate(float step)
@@ -118,9 +121,12 @@ namespace ethyn
         forEachRunningModule([step](Module& module) { module.onFixedUpdate(step); });
     }
 
-    void Actor::update(float dt)
+    void Actor::update(float dt, bool paused)
     {
-        forEachRunningModule([dt](Module& module) { module.onUpdate(dt); });
+        forEachRunningModule([dt, paused](Module& module)
+        {
+            if (!paused || module.runsWhenPaused) module.onUpdate(dt);
+        });
     }
 
     void Actor::notifyContact(Actor& other)

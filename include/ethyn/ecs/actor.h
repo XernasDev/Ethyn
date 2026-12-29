@@ -70,9 +70,9 @@ namespace ethyn
 
         void start();
         void stop();
-        void input();
+        void input(bool paused);
         void fixedUpdate(float step);
-        void update(float dt);
+        void update(float dt, bool paused);
         void notifyContact(Actor& other);
         void notifySeparation(Actor& other);
         void removeDestroyed();
