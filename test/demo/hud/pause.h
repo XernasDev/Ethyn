@@ -16,7 +16,7 @@ public:
 
     void onInput() override
     {
-        if (!ethyn::Input::hasPressed(ethyn::Key::P)) return;
+        if (!ethyn::Input::hasPressed(ethyn::Key::F9)) return;
 
         ethyn::Render& render = scene().render();
         render.paused   = !render.paused;
@@ -35,7 +35,7 @@ inline void addPause(ethyn::Actor& hud)
 
     ethyn::Actor& help = hud.addChild("Pause help");
     help.transform.position = { 1260.0f, 698.0f, 0.0f };
-    auto& helpText = help.add<ethyn::Text>("P: pause", 20.0f, ethyn::colors::white);
+    auto& helpText = help.add<ethyn::Text>("F9: pause", 20.0f, ethyn::colors::white);
     helpText.setAlignment(ethyn::TextAlignment::Right);
 
     hud.add<PauseKey>(messageText);
