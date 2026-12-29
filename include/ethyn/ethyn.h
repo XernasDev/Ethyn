@@ -5,6 +5,7 @@
 #include <ethyn/audio/playback.h>
 #include <ethyn/audio/sound.h>
 #include <ethyn/audio/sound_group.h>
+#include <ethyn/audio/sound_source.h>
 #include <ethyn/core/engine.h>
 #include <ethyn/core/error.h>
 #include <ethyn/core/surface.h>
