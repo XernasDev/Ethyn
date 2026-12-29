@@ -104,11 +104,13 @@ namespace ethyn::physics
         return current.halfExtents.y + current.margin;
     }
 
+    // Up to the furthest point that a step can touch, from its center.
     float MobileBody::reach(float dt, float gravity) const
     {
         const float speed = length(walkVelocity_) + length(momentum_) + gravity * dt;
         const float carried = support_ ? length(support_->displacementAt(position_)) : 0.0f;
-        return speed * dt + carried + 2.0f * settings_.stepHeight + 2.0f * collider().boundingRadius();
+        const Collider current = collider();
+        return current.boundingRadius() + speed * dt + carried + 2.0f * settings_.stepHeight + current.margin + snapMargin;
     }
 
     void MobileBody::step(float dt, float gravity, std::vector<Body*> obstacles)

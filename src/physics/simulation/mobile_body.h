@@ -40,7 +40,7 @@ namespace ethyn::physics
         MobileBody(const Shape& shape, const BodySettings& settings, Vector3 position, Quaternion rotation);
 
         float halfHeight() const;
-        float reach(float dt, float gravity) const;   // The furthest it can go in a step
+        float reach(float dt, float gravity) const;
 
         void step(float dt, float gravity, std::vector<Body*> obstacles);
         void followSupport(float dt);
