@@ -41,10 +41,10 @@ private:
 inline void addBouncingBall(ethyn::Scene& scene, const ethyn::Sound& sound)
 {
     ethyn::Actor& ball = scene.add("Bouncing ball");
-    ball.transform.position = { -9.0f, 0.4f, 1.5f };
+    ball.transform.position = { -8.0f, 0.4f, 5.0f };
     ball.add<ethyn::RenderingModule>(ethyn::Model::sphere(0.4f), lit(ethyn::colors::orange));
     ball.add<ethyn::SoundSource>(18.0f);
     ball.add<BouncingBall>(sound);
 
-    addSign(scene, "3D sound", { -9.0f, 3.2f, 1.5f });
+    addSign(scene, "3D sound", { -8.0f, 0.4f, 6.5f });
 }
