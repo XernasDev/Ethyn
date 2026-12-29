@@ -5,6 +5,7 @@
 #include "demo/hud/hud.h"
 #include "demo/player/cameras.h"
 #include "demo/player/player.h"
+#include "demo/world/bouncing_ball.h"
 #include "demo/world/coins.h"
 #include "demo/world/energy_orbs.h"
 #include "demo/world/flag.h"
@@ -26,6 +27,7 @@ public:
         addEnergyOrbs(*this);
         addFlag(*this);
         addCoins(*this, bounce);
+        addBouncingBall(*this, bounce);
 
         ethyn::Actor& player = addPlayer(*this, bounce);
         addCameras(*this, player);
