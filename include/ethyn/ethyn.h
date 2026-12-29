@@ -13,6 +13,8 @@
 #include <ethyn/ecs/actor.h>
 #include <ethyn/ecs/module.h>
 #include <ethyn/ecs/scene.h>
+#include <ethyn/input/cursor.h>
+#include <ethyn/input/gamepad_button.h>
 #include <ethyn/input/input.h>
 #include <ethyn/input/key.h>
 #include <ethyn/math/quaternion.h>
