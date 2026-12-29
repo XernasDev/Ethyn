@@ -43,9 +43,12 @@ namespace ethyn
     void Scene::runFixedUpdate(float step)
     {
         root_->start();
+        root_->beginStep();
         root_->fixedUpdate(step);
         physics_.step(step);
         fixedUpdate(step);
+        physics_.showTeleports();
+        root_->endStep();
         root_->removeDestroyed();
     }
 
@@ -53,7 +56,7 @@ namespace ethyn
     {
         const bool paused = render_->paused;   // Changed by a module, it only counts from the next frame
 
-        if (!paused) physics_.setStepFraction(fixed_step_time::fraction());
+        if (!paused) stepFraction_ = fixed_step_time::fraction();
         root_->start();
         root_->input(paused);
         root_->update(dt, paused);

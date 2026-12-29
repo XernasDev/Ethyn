@@ -65,11 +65,9 @@ namespace ethyn
         void remove(const physics::Body& body);
 
         void step(float dt);
-        void setStepFraction(float fraction) { stepFraction_ = fraction; }
-        Vector3 smoothPosition(const physics::Character& character, Vector3 actorPosition) const;
+        void showTeleports();   // Draws the characters moved by hand at once, instead of gliding
 
         std::unique_ptr<physics::World> world_;
         std::vector<Link> links_;
-        float stepFraction_ = 0.0f;
     };
 }

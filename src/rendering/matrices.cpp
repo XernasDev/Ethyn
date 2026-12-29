@@ -5,24 +5,12 @@
 #include <raymath.h>
 
 #include <ethyn/ecs/scene.h>
-#include <ethyn/physics/character.h>
 #include <ethyn/rendering/render.h>
 
 #include "rendering/constants.h"
 
 namespace ethyn
 {
-    Transform renderTransform(const Actor& actor)
-    {
-        Transform transform = actor.worldTransform();
-
-        const Actor* root = &actor;
-        while (root->parent()) root = root->parent();
-        if (const Character* character = root->get<Character>())
-            transform.position = transform.position + character->smoothPosition() - root->transform.position;
-        return transform;
-    }
-
     Matrix toMatrix(const Transform& transform)
     {
         const auto& [position, rotation, scale] = transform;
@@ -35,7 +23,7 @@ namespace ethyn
 
     Matrix viewMatrix(const Camera& camera)
     {
-        Transform transform = renderTransform(camera.actor());
+        Transform transform = camera.actor().smoothTransform();
         transform.scale = { 1.0f, 1.0f, 1.0f };
         return MatrixInvert(toMatrix(transform));
     }

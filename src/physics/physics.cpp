@@ -94,14 +94,15 @@ namespace ethyn
         world_->notifyContacts();
     }
 
-    // A character moved by hand since the last step is already where it should be drawn.
-    Vector3 Physics::smoothPosition(const physics::Character& character, Vector3 actorPosition) const
+    void Physics::showTeleports()
     {
-        const Vector3 position = character.position();
-        const bool moved = length(actorPosition - position) > 0.0f;
-        if (moved) return actorPosition;
+        for (const Link& link : links_)
+        {
+            if (!link.character) continue;
 
-        const Vector3 previous = character.previousPosition();
-        return previous + (position - previous) * stepFraction_;
+            const Vector3 position = link.actor->transform.position;
+            const bool teleported = length(position - link.character->position()) > 0.0f;
+            link.actor->glideFrom(teleported ? position : link.character->previousPosition());
+        }
     }
 }

@@ -3,6 +3,7 @@
 #include <concepts>
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <typeinfo>
@@ -52,7 +53,10 @@ namespace ethyn
         const std::string& name() const { return name_; }
 
         Transform worldTransform() const;
+        Transform smoothTransform() const;   // Where the actor is drawn in the world, between two fixed steps
         int worldLayer() const;
+
+        void teleport(Vector3 position);   // Shows it there at once, while a changed transform.position glides
 
         void destroy() { destroyed_ = true; }   // Removed with its children once the current update is over
 
@@ -71,7 +75,10 @@ namespace ethyn
         void start();
         void stop();
         void input(bool paused);
+        void beginStep();
         void fixedUpdate(float step);
+        void endStep();
+        void glideFrom(Vector3 position);   // Changes where the last step started
         void update(float dt, bool paused);
         void notifyContact(Actor& other);
         void notifySeparation(Actor& other);
@@ -99,6 +106,8 @@ namespace ethyn
         std::string name_;
         std::vector<std::unique_ptr<Module>> modules_;
         std::vector<std::unique_ptr<Actor>> children_;
+        std::optional<Transform> transformBeforeStep_;   // Empty until the first whole step
+        Transform transformAfterStep_;
         bool destroyed_ = false;
     };
 }
