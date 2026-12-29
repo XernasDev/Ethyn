@@ -14,8 +14,14 @@ namespace ethyn
     {
         constexpr std::size_t keyCount = std::to_underlying(Key::RightAlt) + 1;
 
-        std::bitset<keyCount> pendingPresses;
-        std::bitset<keyCount> pendingReleases;
+        struct KeyChanges
+        {
+            std::bitset<keyCount> pressed;
+            std::bitset<keyCount> released;
+        };
+
+        KeyChanges frameChanges;
+        KeyChanges pendingChanges;   // Since the last fixed step
         bool insideFixedStep = false;
 
         // Key values match raylib's, which numbers mouse buttons separately from the keyboard.
@@ -28,15 +34,42 @@ namespace ethyn
 
         bool isMouseButton(int code) { return code <= MOUSE_BUTTON_MIDDLE; }
 
-        bool pressedThisFrame(int code)
+        bool goesDown(int code)
         {
             return isMouseButton(code) ? IsMouseButtonPressed(code) : IsKeyPressed(code);
         }
 
-        bool releasedThisFrame(int code)
+        bool goesUp(int code)
         {
             return isMouseButton(code) ? IsMouseButtonReleased(code) : IsKeyReleased(code);
         }
+
+        // raylib compares the state of a key between two frames, and misses a press shorter than a frame.
+        // Its queue has every press of the keyboard. It has none for the mouse.
+        void addShortPresses(KeyChanges& changes)
+        {
+            while (const int code = GetKeyPressed())
+            {
+                if (code >= static_cast<int>(keyCount) || goesDown(code)) continue;
+                changes.pressed.set(code);
+                changes.released.set(code);
+            }
+        }
+
+        KeyChanges changesThisFrame()
+        {
+            KeyChanges changes;
+            for (std::size_t i = 0; i < keyCount; ++i)
+            {
+                const int code = static_cast<int>(i);
+                changes.pressed[i]  = goesDown(code);
+                changes.released[i] = goesUp(code);
+            }
+            addShortPresses(changes);
+            return changes;
+        }
+
+        const KeyChanges& currentChanges() { return insideFixedStep ? pendingChanges : frameChanges; }
     }
 
     Vector2 Input::mousePosition()
@@ -53,24 +86,19 @@ namespace ethyn
 
     bool Input::hasPressed(Key key)
     {
-        const int code = std::to_underlying(key);
-        return insideFixedStep ? pendingPresses[code] : pressedThisFrame(code);
+        return currentChanges().pressed[std::to_underlying(key)];
     }
 
     bool Input::hasReleased(Key key)
     {
-        const int code = std::to_underlying(key);
-        return insideFixedStep ? pendingReleases[code] : releasedThisFrame(code);
+        return currentChanges().released[std::to_underlying(key)];
     }
 
     void fixed_step_input::capture()
     {
-        for (std::size_t i = 0; i < keyCount; ++i)
-        {
-            const int code = static_cast<int>(i);
-            if (pressedThisFrame(code)) pendingPresses.set(i);
-            if (releasedThisFrame(code)) pendingReleases.set(i);
-        }
+        frameChanges = changesThisFrame();
+        pendingChanges.pressed  |= frameChanges.pressed;
+        pendingChanges.released |= frameChanges.released;
     }
 
     void fixed_step_input::beginStep()
@@ -81,7 +109,6 @@ namespace ethyn
     void fixed_step_input::endStep()
     {
         insideFixedStep = false;
-        pendingPresses.reset();
-        pendingReleases.reset();
+        pendingChanges = {};
     }
 }
