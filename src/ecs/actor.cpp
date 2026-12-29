@@ -78,6 +78,7 @@ namespace ethyn
     {
         transform.position = position;
         glideFrom(position);
+        scene_.physics_.teleport(*this);
     }
 
     int Actor::worldLayer() const

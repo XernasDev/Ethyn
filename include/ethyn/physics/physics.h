@@ -42,6 +42,7 @@ namespace ethyn
         std::optional<RaycastHit> raycast(Vector3 origin, Vector3 direction, float maxDistance) const;
 
     private:
+        friend class Actor;
         friend class Body;
         friend class Scene;
         friend class Trigger;
@@ -64,6 +65,7 @@ namespace ethyn
         void remove(const physics::Body& body);
 
         void step(float dt);
+        void teleport(const Actor& actor);   // With its children
         void showTeleports();   // Draws the mobile bodies moved by hand at once, instead of gliding
 
         std::unique_ptr<physics::World> world_;

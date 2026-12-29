@@ -50,6 +50,7 @@ int main()
     testTurningPlatform();
     testJumpFromPlatform();
     testPlatformPushes();
+    testTeleportedPlatform();
     testRemoveSupport();
 
     testTriggers();

@@ -97,6 +97,19 @@ inline void testPlatformPushes()
     checkNear(feet(player).x, 1.8f, 0.002f, "a moving wall pushes the player");
 }
 
+inline void testTeleportedPlatform()
+{
+    World world;
+    addFloor(world);
+    Body& platform = world.addStatic(Box{ platformSize }, { 0.0f, 2.75f, 0.0f });
+    MobileBody& player = addPlayer(world, { 0.0f, 3.0f, 0.0f });
+    run(world, 0.1f);
+    platform.teleport({ { 50.0f, 2.75f, 0.0f } });
+    run(world, 2.0f);
+    checkNear(feet(player).x, 0.0f, 0.001f, "a teleported platform leaves the player behind");
+    checkNear(feet(player).y, 0.0f, 0.001f, "falls when its platform is teleported");
+}
+
 inline void testRemoveSupport()
 {
     World world;

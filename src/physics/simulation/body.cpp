@@ -21,6 +21,13 @@ namespace ethyn::physics
         scale_    = transform.scale;
     }
 
+    void Body::teleport(const Transform& transform)
+    {
+        setTransform(transform);
+        previousPosition_ = position_;
+        previousRotation_ = rotation_;
+    }
+
     Vector3 Body::displacementAt(Vector3 point) const
     {
         const Vector3 arm = point - previousPosition_;

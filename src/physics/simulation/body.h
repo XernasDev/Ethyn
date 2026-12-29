@@ -30,6 +30,7 @@ namespace ethyn::physics
 
         void setPosition(Vector3 position) { position_ = position; }
         virtual void setTransform(const Transform& transform);
+        void teleport(const Transform& transform);   // Without carrying what stands on it
 
         const Shape& shape() const { return shape_; }
         Collider collider() const { return makeCollider(shape_, transform()); }

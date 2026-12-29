@@ -93,6 +93,16 @@ namespace ethyn
         world_->notifyContacts();
     }
 
+    void Physics::teleport(const Actor& actor)
+    {
+        for (const Link& link : links_)
+        {
+            const Actor* ancestor = link.actor;
+            while (ancestor && ancestor != &actor) ancestor = ancestor->parent();
+            if (ancestor) link.body->teleport(link.actor->worldTransform());
+        }
+    }
+
     void Physics::showTeleports()
     {
         for (const Link& link : links_)
