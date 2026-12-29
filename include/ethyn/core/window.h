@@ -20,6 +20,10 @@ namespace ethyn
         int height() const;
         bool shouldClose() const;
 
+        // Callable from anywhere, takes the size of the monitor and gives the window its own back
+        static void setFullscreen(bool fullscreen);
+        static bool isFullscreen();
+
     private:
         Surface surface_;
     };

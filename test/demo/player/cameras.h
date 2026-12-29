@@ -4,6 +4,8 @@
 
 #include <ethyn/ethyn.h>
 
+#include "demo/player/look_around.h"
+
 // Two cameras on the same layer: only one is active at a time.
 
 class CameraSwitch : public ethyn::Module
@@ -48,4 +50,5 @@ inline void addCameras(ethyn::Scene& scene, ethyn::Actor& player)
     mapCamera.active = false;
 
     player.add<CameraSwitch>(followCamera, mapCamera);
+    player.add<LookAround>(followCamera.actor());
 }

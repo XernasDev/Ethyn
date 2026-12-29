@@ -37,6 +37,9 @@ namespace ethyn
         void setClearColor(Color color) { clearColor_ = color; }
         Color clearColor() const { return clearColor_; }
 
+        void setAntialiasing(bool enabled);   // On by default, turn it off to keep the hard edges of pixel art
+        bool antialiasing() const;
+
         Vector2 toLocal(Vector2 windowPoint) const;
         void resizeTexture(int width, int height);
 
@@ -45,7 +48,7 @@ namespace ethyn
         void render() override;
         void draw() const override;
 
-        bool paused = false;   // Keeps displaying the scene without updating it
+        bool paused = false;   // Keeps displaying the scene, and only runs the modules with runsWhenPaused
 
     private:
         struct Target;

@@ -1,6 +1,7 @@
 #include <ethyn/rendering/model.h>
 
 #include <algorithm>
+#include <span>
 #include <stdexcept>
 
 #include "core/load_error.h"
@@ -22,6 +23,12 @@ namespace ethyn
 
         Data(const Data&) = delete;
         Data& operator=(const Data&) = delete;
+
+        // raylib gives one empty mesh to an .obj file without any face, even when it is not a model at all.
+        bool hasVertices() const
+        {
+            return std::ranges::any_of(std::span(model.meshes, model.meshCount), [](const Mesh& mesh) { return mesh.vertexCount > 0; });
+        }
 
         ::Model model;
     };
@@ -48,11 +55,11 @@ namespace ethyn
 
         const auto data = models.get(path, [&] -> Loaded<Data>
         {
-            const ::Model loaded = FileExists(path.c_str()) ? LoadModel(path.c_str()) : ::Model{};
-            if (loaded.meshCount == 0)
+            const auto loaded = std::make_shared<const Data>(FileExists(path.c_str()) ? LoadModel(path.c_str()) : ::Model{});
+            if (!loaded->hasVertices())
                 return loadError("ethyn::Model: failed to load '" + path + "'");
 
-            return std::make_shared<const Data>(loaded);
+            return loaded;
         });
         if (!data) return std::unexpected(data.error());
 

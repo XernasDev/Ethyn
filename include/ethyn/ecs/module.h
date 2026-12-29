@@ -32,6 +32,7 @@ namespace ethyn
         Scene& scene() const;
 
         bool active = true;
+        bool runsWhenPaused = false;   // Keeps calling onInput and onUpdate while the Render is paused
 
     private:
         friend class Actor;
