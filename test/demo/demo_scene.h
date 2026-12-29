@@ -12,6 +12,17 @@
 #include "demo/world/lights.h"
 #include "demo/world/machines.h"
 
+class QuitKey : public ethyn::Module
+{
+public:
+    QuitKey() { runsWhenPaused = true; }
+
+    void onInput() override
+    {
+        if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
+    }
+};
+
 // Everything the engine can do, in one scene. Each line below has its own file, in world/, player/ or hud/.
 class DemoScene : public ethyn::Scene
 {
@@ -31,10 +42,6 @@ public:
         addCameras(*this, player);
 
         addHud(*this);
-    }
-
-    void update(float) override
-    {
-        if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
+        add("Quit").add<QuitKey>();
     }
 };

@@ -3,6 +3,7 @@
 #include <ethyn/ethyn.h>
 
 #include "demo/hud/height_chart.h"
+#include "demo/hud/pause.h"
 #include "demo/world/coins.h"
 
 // The interface, in pixels, on its own layer and with its own camera.
@@ -28,4 +29,5 @@ inline void addHud(ethyn::Scene& scene)
     addCoinPanel(hud, panelColor);
     addHeightChart(hud, panelColor);
     addHelp(hud);
+    addPause(hud);
 }
