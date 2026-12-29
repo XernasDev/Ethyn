@@ -20,6 +20,6 @@ inline void addCrates(ethyn::Scene& scene)
         addCrate(scene, { 9.0f, 1.0f + 1.5f * static_cast<float>(i), 1.0f }, 20.0f, ethyn::colors::beige);
     addCrate(scene, { 5.0f, 0.5f, 1.0f }, 20.0f, ethyn::colors::beige);
 
-    addCrate(scene, { -9.0f, 0.5f, 1.0f }, 200.0f, ethyn::colors::maroon);
-    addSign(scene, "Heavy", { -9.0f, 1.5f, 1.0f });
+    addCrate(scene, { -1.0f, 0.5f, 0.5f }, 200.0f, ethyn::colors::maroon);
+    addSign(scene, "Heavy", { -1.0f, 1.5f, 0.5f });
 }
