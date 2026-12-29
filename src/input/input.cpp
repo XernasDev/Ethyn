@@ -1,75 +1,43 @@
 #include <ethyn/input/input.h>
 
-#include <bitset>
-#include <cstddef>
 #include <utility>
 
 #include <raylib.h>
 
-#include "input/fixed_step_input.h"
+#include "core/require_window.h"
+#include "input/input_events.h"
+#include "input/key_codes.h"
 
 namespace ethyn
 {
     namespace
     {
-        constexpr std::size_t keyCount = std::to_underlying(Key::RightAlt) + 1;
+        Cursor hiddenCursor = Cursor::Hidden;
 
-        struct KeyChanges
+        Cursor currentCursor() { return IsCursorHidden() ? hiddenCursor : Cursor::Visible; }
+
+        void eraseLastCharacter(std::string& text)
         {
-            std::bitset<keyCount> pressed;
-            std::bitset<keyCount> released;
-        };
+            const auto continuesCharacter = [](char byte) { return (byte & 0xC0) == 0x80; };   // UTF-8
 
-        KeyChanges frameChanges;
-        KeyChanges pendingChanges;   // Since the last fixed step
-        bool insideFixedStep = false;
-
-        // Key values match raylib's, which numbers mouse buttons separately from the keyboard.
-        static_assert(std::to_underlying(Key::MouseMiddle) == MOUSE_BUTTON_MIDDLE);
-        static_assert(std::to_underlying(Key::Num9) == KEY_NINE);
-        static_assert(std::to_underlying(Key::Z) == KEY_Z);
-        static_assert(std::to_underlying(Key::ArrowUp) == KEY_UP);
-        static_assert(std::to_underlying(Key::F12) == KEY_F12);
-        static_assert(std::to_underlying(Key::RightAlt) == KEY_RIGHT_ALT);
-
-        bool isMouseButton(int code) { return code <= MOUSE_BUTTON_MIDDLE; }
-
-        bool goesDown(int code)
-        {
-            return isMouseButton(code) ? IsMouseButtonPressed(code) : IsKeyPressed(code);
+            while (!text.empty() && continuesCharacter(text.back())) text.pop_back();
+            if (!text.empty()) text.pop_back();
         }
+    }
 
-        bool goesUp(int code)
-        {
-            return isMouseButton(code) ? IsMouseButtonReleased(code) : IsKeyReleased(code);
-        }
+    bool Input::isPressing(Key key)
+    {
+        return isDown(std::to_underlying(key));
+    }
 
-        // raylib compares the state of a key between two frames, and misses a press shorter than a frame.
-        // Its queue has every press of the keyboard. It has none for the mouse.
-        void addShortPresses(KeyChanges& changes)
-        {
-            while (const int code = GetKeyPressed())
-            {
-                if (code >= static_cast<int>(keyCount) || goesDown(code)) continue;
-                changes.pressed.set(code);
-                changes.released.set(code);
-            }
-        }
+    bool Input::hasPressed(Key key)
+    {
+        return InputEvents::current().pressedKeys[std::to_underlying(key)];
+    }
 
-        KeyChanges changesThisFrame()
-        {
-            KeyChanges changes;
-            for (std::size_t i = 0; i < keyCount; ++i)
-            {
-                const int code = static_cast<int>(i);
-                changes.pressed[i]  = goesDown(code);
-                changes.released[i] = goesUp(code);
-            }
-            addShortPresses(changes);
-            return changes;
-        }
-
-        const KeyChanges& currentChanges() { return insideFixedStep ? pendingChanges : frameChanges; }
+    bool Input::hasReleased(Key key)
+    {
+        return InputEvents::current().releasedKeys[std::to_underlying(key)];
     }
 
     Vector2 Input::mousePosition()
@@ -78,37 +46,33 @@ namespace ethyn
         return { position.x, position.y };
     }
 
-    bool Input::isPressing(Key key)
+    Vector2 Input::mouseMovement() { return InputEvents::current().mouseMovement; }
+    float Input::mouseScroll() { return InputEvents::current().mouseScroll; }
+
+    void Input::setCursor(Cursor cursor)
     {
-        const int code = std::to_underlying(key);
-        return isMouseButton(code) ? IsMouseButtonDown(code) : IsKeyDown(code);
+        requireWindow("Input");
+        if (cursor == currentCursor()) return;
+
+        if (currentCursor() == Cursor::Locked) EnableCursor();
+        switch (cursor)
+        {
+            case Cursor::Visible: ShowCursor(); return;
+            case Cursor::Hidden:  HideCursor(); break;
+            case Cursor::Locked:  DisableCursor(); break;
+        }
+        hiddenCursor = cursor;
     }
 
-    bool Input::hasPressed(Key key)
+    const std::string& Input::typedText()
     {
-        return currentChanges().pressed[std::to_underlying(key)];
+        return InputEvents::current().typedText;
     }
 
-    bool Input::hasReleased(Key key)
+    void Input::typeInto(std::string& text)
     {
-        return currentChanges().released[std::to_underlying(key)];
-    }
-
-    void fixed_step_input::capture()
-    {
-        frameChanges = changesThisFrame();
-        pendingChanges.pressed  |= frameChanges.pressed;
-        pendingChanges.released |= frameChanges.released;
-    }
-
-    void fixed_step_input::beginStep()
-    {
-        insideFixedStep = true;
-    }
-
-    void fixed_step_input::endStep()
-    {
-        insideFixedStep = false;
-        pendingChanges = {};
+        const InputEvents& events = InputEvents::current();
+        for (int i = 0; i < events.erasedCharacters; ++i) eraseLastCharacter(text);
+        text += events.typedText;
     }
 }
