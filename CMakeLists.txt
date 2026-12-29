@@ -51,8 +51,10 @@ add_library(ethyn STATIC
 
     src/audio/audio.cpp
     src/audio/mixer.cpp
+    src/audio/placement.cpp
     src/audio/playback.cpp
     src/audio/sound.cpp
+    src/audio/sound_source.cpp
     src/audio/voice.cpp
 
     src/physics/body.cpp

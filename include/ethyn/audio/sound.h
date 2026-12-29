@@ -10,6 +10,8 @@
 
 namespace ethyn
 {
+    struct Placement;
+
     enum class SoundStorage
     {
         Loaded,    // Kept in memory: plays instantly, best for short sounds
@@ -30,7 +32,11 @@ namespace ethyn
         void stop() const;
 
     private:
+        friend class SoundSource;
+
         struct Data;
+
+        Playback play(const PlayOptions& options, const Placement& placement) const;
 
         std::shared_ptr<const Data> data_;
     };
