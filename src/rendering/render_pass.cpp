@@ -38,7 +38,7 @@ namespace ethyn
             if (!light->active || lightPositions_.size() == maxLights) continue;
 
             const ::Vector4 color = ColorNormalize(toRaylib(light->color));
-            lightPositions_.push_back(toRaylib(renderTransform(light->actor()).position));
+            lightPositions_.push_back(toRaylib(light->actor().smoothTransform().position));
             lightColors_.push_back(Vector3Scale({ color.x, color.y, color.z }, light->intensity));
         }
 
@@ -75,7 +75,7 @@ namespace ethyn
 
     float RenderPass::depth(const Actor& actor) const
     {
-        return Vector3Transform(toRaylib(renderTransform(actor).position), view_).z;
+        return Vector3Transform(toRaylib(actor.smoothTransform().position), view_).z;
     }
 
     float RenderPass::pixelsPerUnit() const

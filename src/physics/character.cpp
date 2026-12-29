@@ -38,8 +38,7 @@ namespace ethyn
 
     Vector3 Character::smoothPosition() const
     {
-        const Vector3 position = actor().transform.position;
-        return body_ ? scene().physics().smoothPosition(*body_, position) : position;
+        return actor().smoothTransform().position;
     }
 
     physics::Character& Character::body() const

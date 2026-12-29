@@ -1,5 +1,7 @@
 #include <ethyn/ecs/actor.h>
 
+#include <ethyn/ecs/scene.h>
+
 #include "math/math3d.h"
 
 namespace ethyn
@@ -17,6 +19,14 @@ namespace ethyn
                      { parent.scale.x * child.scale.x,
                        parent.scale.y * child.scale.y,
                        parent.scale.z * child.scale.z } };
+        }
+
+        // A value changed since the last step is already where it should be drawn.
+        template <class Value>
+        Value smooth(Value before, Value after, Value current, float fraction)
+        {
+            const bool changedSince = !isSame(current, after);
+            return changedSince || isSame(before, after) ? current : interpolate(before, after, fraction);
         }
     }
 
@@ -46,6 +56,22 @@ namespace ethyn
     Transform Actor::worldTransform() const
     {
         return parent_ ? combine(parent_->worldTransform(), transform) : transform;
+    }
+
+    Transform Actor::smoothTransform() const
+    {
+        Transform smoothed = transform;
+        if (transformBeforeStep_)
+        {
+            const Transform& before = *transformBeforeStep_;
+            const Transform& after  = transformAfterStep_;
+            const float fraction    = scene_.stepFraction_;
+
+            smoothed.position = smooth(before.position, after.position, transform.position, fraction);
+            smoothed.rotation = smooth(before.rotation, after.rotation, transform.rotation, fraction);
+            smoothed.scale    = smooth(before.scale, after.scale, transform.scale, fraction);
+        }
+        return parent_ ? combine(parent_->smoothTransform(), smoothed) : smoothed;
     }
 
     int Actor::worldLayer() const
@@ -113,9 +139,28 @@ namespace ethyn
         forEachRunningModule([](Module& module) { module.onInput(); });
     }
 
+    void Actor::beginStep()
+    {
+        transformBeforeStep_ = transform;
+        for (const auto& child : children_)
+            child->beginStep();
+    }
+
     void Actor::fixedUpdate(float step)
     {
         forEachRunningModule([step](Module& module) { module.onFixedUpdate(step); });
+    }
+
+    void Actor::endStep()
+    {
+        transformAfterStep_ = transform;
+        for (const auto& child : children_)
+            child->endStep();
+    }
+
+    void Actor::glideFrom(Vector3 position)
+    {
+        if (transformBeforeStep_) transformBeforeStep_->position = position;
     }
 
     void Actor::update(float dt)

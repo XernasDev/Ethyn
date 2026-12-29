@@ -2,7 +2,6 @@
 
 #include <utility>
 
-#include "rendering/matrices.h"
 #include "rendering/render_pass.h"
 #include "rendering/shader_access.h"
 #include "text/constants.h"
@@ -68,7 +67,7 @@ namespace ethyn
     {
         if (content_.empty() || size_ <= 0.0f) return;
 
-        const Transform transform = renderTransform(actor());
+        const Transform transform = actor().smoothTransform();
         const float pixelsPerUnit = pass.pixelsPerUnit() * transform.scale.y;
         const float pixelSize = pixelsPerUnit > 0.0f ? size_ * pixelsPerUnit : defaultPixelSize;
         if (!model_ || pixelSize != modelPixelSize_) buildModel(pixelSize);

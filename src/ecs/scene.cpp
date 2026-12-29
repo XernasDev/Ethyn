@@ -41,15 +41,18 @@ namespace ethyn
     void Scene::runFixedUpdate(float step)
     {
         root_->start();
+        root_->beginStep();
         root_->fixedUpdate(step);
         physics_.step(step);
         fixedUpdate(step);
+        physics_.showTeleports();
+        root_->endStep();
         root_->removeDestroyed();
     }
 
     void Scene::runUpdate(float dt)
     {
-        physics_.setStepFraction(fixed_step_time::fraction());
+        stepFraction_ = fixed_step_time::fraction();
         root_->start();
         root_->input();
         root_->update(dt);

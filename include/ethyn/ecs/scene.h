@@ -47,6 +47,7 @@ namespace ethyn
         float ambientLight = 0.25f;
 
     private:
+        friend class Actor;
         friend class Render;
 
         void attach(Render& render);
@@ -57,5 +58,6 @@ namespace ethyn
         Render* render_ = nullptr;
         Physics physics_;                // Outlives the actors, whose modules use it in onStop
         std::unique_ptr<Actor> root_;
+        float stepFraction_ = 0.0f;      // Kept while the render is paused
     };
 }

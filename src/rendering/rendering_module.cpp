@@ -1,13 +1,12 @@
 #include <ethyn/rendering/rendering_module.h>
 
-#include "rendering/matrices.h"
 #include "rendering/render_pass.h"
 
 namespace ethyn
 {
     void RenderingModule::draw(RenderPass& pass) const
     {
-        const Transform transform = renderTransform(actor());
+        const Transform transform = actor().smoothTransform();
         if (material_)
             pass.draw(model, *material_, transform);
         else
