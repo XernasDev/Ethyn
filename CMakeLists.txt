@@ -47,12 +47,16 @@ add_library(ethyn STATIC
     src/math/quaternion.cpp
     src/math/transform.cpp
 
+    src/input/gamepad.cpp
     src/input/input.cpp
+    src/input/input_events.cpp
 
     src/audio/audio.cpp
     src/audio/mixer.cpp
+    src/audio/placement.cpp
     src/audio/playback.cpp
     src/audio/sound.cpp
+    src/audio/sound_source.cpp
     src/audio/voice.cpp
 
     src/physics/body.cpp
@@ -72,6 +76,7 @@ add_library(ethyn STATIC
     src/rendering/camera.cpp
     src/rendering/matrices.cpp
     src/rendering/model.cpp
+    src/rendering/multisampled_framebuffer.cpp
     src/rendering/render.cpp
     src/rendering/render_pass.cpp
     src/rendering/rendering_module.cpp
