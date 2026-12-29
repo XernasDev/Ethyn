@@ -15,10 +15,10 @@ public:
 
     void onUpdate(float dt) override
     {
-        if (ethyn::Input::hasPressed(ethyn::Key::MouseMiddle)) ethyn::Input::setCursor(ethyn::Cursor::Locked);
-        if (ethyn::Input::hasReleased(ethyn::Key::MouseMiddle)) ethyn::Input::setCursor(ethyn::Cursor::Visible);
+        const bool looking = ethyn::Input::isPressing(ethyn::Key::MouseMiddle);   // Its release can be missed during a pause
+        ethyn::Input::setCursor(looking ? ethyn::Cursor::Locked : ethyn::Cursor::Visible);
 
-        if (ethyn::Input::isPressing(ethyn::Key::MouseMiddle))
+        if (looking)
             angle_ -= ethyn::Input::mouseMovement().x * degreesPerPixel;
         angle_ -= ethyn::Input::rightStick().x * degreesPerSecond * dt;
         actor().transform.rotation = ethyn::Quaternion::fromEuler(0.0f, angle_, 0.0f);

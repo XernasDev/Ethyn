@@ -115,7 +115,7 @@ namespace ethyn
 
     void Render::update(float dt)
     {
-        if (!scene_ || paused) return;
+        if (!scene_) return;
 
         runScene([this, dt] { scene_->runUpdate(dt); });
         applySceneChange();

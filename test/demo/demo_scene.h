@@ -14,6 +14,18 @@
 #include "demo/world/machines.h"
 #include "demo/world/shelf.h"
 
+class WindowKeys : public ethyn::Module
+{
+public:
+    WindowKeys() { runsWhenPaused = true; }
+
+    void onInput() override
+    {
+        if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
+        if (ethyn::Input::hasPressed(ethyn::Key::F11)) ethyn::Window::setFullscreen(!ethyn::Window::isFullscreen());
+    }
+};
+
 // Everything the engine can do, in one scene. Each line below has its own file, in world/, player/ or hud/.
 class DemoScene : public ethyn::Scene
 {
@@ -35,11 +47,6 @@ public:
         addCameras(*this, player);
 
         addHud(*this);
-    }
-
-    void update(float) override
-    {
-        if (ethyn::Input::hasPressed(ethyn::Key::Escape)) ethyn::Engine::stop();
-        if (ethyn::Input::hasPressed(ethyn::Key::F11)) ethyn::Window::setFullscreen(!ethyn::Window::isFullscreen());
+        add("Window keys").add<WindowKeys>();
     }
 };
