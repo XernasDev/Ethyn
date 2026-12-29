@@ -2,8 +2,10 @@
 
 #include "physics/checks.h"
 #include "physics/contact_tests.h"
+#include "physics/crate_tests.h"
 #include "physics/falling_tests.h"
 #include "physics/obstacle_tests.h"
+#include "physics/platform_tests.h"
 #include "physics/raycast_tests.h"
 #include "physics/rotation_tests.h"
 #include "physics/vector_tests.h"
@@ -31,6 +33,24 @@ int main()
     testRoundObstacles();
     testCharactersCollide();
     testMovingBody();
+
+    testCrateFalls();
+    testCratesStack();
+    testCrateIsPushed();
+    testCrateAgainstWall();
+    testCrateOverSeams();
+    testCrateLeavesLedge();
+    testStandOnCrate();
+    testRoundBodies();
+    testTurnedCrate();
+    testPush();
+
+    testPlatformCarries();
+    testWalkOnPlatform();
+    testTurningPlatform();
+    testJumpFromPlatform();
+    testPlatformPushes();
+    testRemoveSupport();
 
     testTriggers();
     testContactsAreStable();
