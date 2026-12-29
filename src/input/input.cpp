@@ -12,7 +12,7 @@ namespace ethyn
 {
     namespace
     {
-        constexpr std::size_t keyCount = std::to_underlying(Key::RightAlt) + 1;
+        constexpr std::size_t keyCount = std::to_underlying(Key::Menu) + 1;
 
         struct KeyChanges
         {
@@ -25,14 +25,15 @@ namespace ethyn
         bool insideFixedStep = false;
 
         // Key values match raylib's, which numbers mouse buttons separately from the keyboard.
-        static_assert(std::to_underlying(Key::MouseMiddle) == MOUSE_BUTTON_MIDDLE);
+        static_assert(std::to_underlying(Key::MouseForward) == MOUSE_BUTTON_EXTRA);
         static_assert(std::to_underlying(Key::Num9) == KEY_NINE);
         static_assert(std::to_underlying(Key::Z) == KEY_Z);
-        static_assert(std::to_underlying(Key::ArrowUp) == KEY_UP);
+        static_assert(std::to_underlying(Key::End) == KEY_END);
         static_assert(std::to_underlying(Key::F12) == KEY_F12);
-        static_assert(std::to_underlying(Key::RightAlt) == KEY_RIGHT_ALT);
+        static_assert(std::to_underlying(Key::NumpadEqual) == KEY_KP_EQUAL);
+        static_assert(std::to_underlying(Key::Menu) == KEY_KB_MENU);
 
-        bool isMouseButton(int code) { return code <= MOUSE_BUTTON_MIDDLE; }
+        bool isMouseButton(int code) { return code <= MOUSE_BUTTON_EXTRA; }
 
         bool goesDown(int code)
         {
