@@ -74,6 +74,12 @@ namespace ethyn
         return parent_ ? combine(parent_->smoothTransform(), smoothed) : smoothed;
     }
 
+    void Actor::teleport(Vector3 position)
+    {
+        transform.position = position;
+        glideFrom(position);
+    }
+
     int Actor::worldLayer() const
     {
         return layer == 0 && parent_ ? parent_->worldLayer() : layer;
