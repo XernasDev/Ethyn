@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "core/raylib_conversions.h"
+#include "core/running_flag.h"
 #include "rendering/scene_renderer.h"
 
 namespace ethyn
@@ -70,14 +71,6 @@ namespace ethyn
     template <class Call>
     void Render::runScene(const Call& call)
     {
-        struct RunningFlag
-        {
-            explicit RunningFlag(bool& flag) : flag(flag) { flag = true; }
-            ~RunningFlag() { flag = false; }
-
-            bool& flag;
-        };
-
         const RunningFlag running(sceneRunning_);
         call();
     }
