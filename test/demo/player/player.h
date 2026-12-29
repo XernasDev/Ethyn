@@ -7,7 +7,7 @@
 #include "demo/player/block_builder.h"
 #include "demo/shapes.h"
 
-// The character: how it is controlled and what it looks like.
+// The player: how they are controlled and what they look like.
 
 class PlayerController : public ethyn::Module
 {
@@ -16,7 +16,7 @@ public:
 
     void onStart() override
     {
-        character_ = actor().get<ethyn::Character>();
+        body_  = actor().get<ethyn::Body>();
         spawn_ = actor().transform.position;
     }
 
@@ -27,40 +27,41 @@ public:
         if (ethyn::Input::isPressing(ethyn::Key::S)) direction.z += 1.0f;
         if (ethyn::Input::isPressing(ethyn::Key::A)) direction.x -= 1.0f;
         if (ethyn::Input::isPressing(ethyn::Key::D)) direction.x += 1.0f;
-        character_->walk(direction * speed);
+        body_->walk(direction * speed);
 
-        if (ethyn::Input::hasPressed(ethyn::Key::Space) && character_->isGrounded())
+        if (ethyn::Input::hasPressed(ethyn::Key::Space) && body_->isGrounded())
         {
-            character_->jump();
+            body_->jump(jumpHeight);
             sound_.play({ .volume = 0.4f, .pitch = 1.3f });
         }
 
         const bool fellOff = actor().transform.position.y < -10.0f;
-        if (fellOff) actor().transform.position = spawn_;
+        if (!fellOff) return;
+        actor().transform.position = spawn_;
+        body_->setVelocity({});
     }
 
 private:
-    static constexpr float speed = 5.0f;
+    static constexpr float speed      = 5.0f;
+    static constexpr float jumpHeight = 1.2f;
 
     ethyn::Sound sound_;
-    ethyn::Character* character_ = nullptr;
+    ethyn::Body* body_ = nullptr;
     ethyn::Vector3 spawn_;
 };
 
-// The position of a character is at its feet, a cube is centered.
 inline void addLook(ethyn::Actor& player)
 {
     ethyn::Actor& look = player.addChild("Look");
-    look.transform.position.y = 0.8f;
-    look.transform.scale      = { 0.5f, 1.6f, 0.5f };
+    look.transform.scale = { 0.5f, 1.6f, 0.5f };
     look.add<ethyn::RenderingModule>(ethyn::Model::cube(1.0f), lit(ethyn::colors::red));
 }
 
 inline ethyn::Actor& addPlayer(ethyn::Scene& scene, const ethyn::Sound& sound)
 {
     ethyn::Actor& player = scene.add("Player");
-    player.transform.position = { 0.0f, 0.0f, 4.0f };
-    player.add<ethyn::Character>(ethyn::CharacterSettings{ .height = 1.6f, .jumpHeight = 1.2f });
+    player.transform.position = { 0.0f, 0.8f, 4.0f };
+    player.add<ethyn::Body>(ethyn::Capsule{ 1.6f, 0.3f }, ethyn::BodySettings{ .mass = 70.0f, .stepHeight = 0.3f });
     player.add<PlayerController>(sound);
     player.add<BlockBuilder>(sound);
 

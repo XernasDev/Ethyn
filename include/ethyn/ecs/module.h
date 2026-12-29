@@ -22,7 +22,7 @@ namespace ethyn
 
         virtual void onUpdate(float) {}
 
-        virtual void onContact(Actor&) {}    // Needs a Body, a Trigger or a Character on the same actor
+        virtual void onContact(Actor&) {}    // Needs a Body or a Trigger on the same actor
 
         virtual void onSeparate(Actor&) {}
 

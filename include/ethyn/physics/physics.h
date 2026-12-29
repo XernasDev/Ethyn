@@ -12,13 +12,13 @@ namespace ethyn
     namespace physics
     {
         class Body;
-        class Character;
+        class MobileBody;
         class World;
     }
 
     class Actor;
     class Module;
-    struct CharacterSettings;
+    struct BodySettings;
 
     struct RaycastHit
     {
@@ -43,16 +43,15 @@ namespace ethyn
 
     private:
         friend class Body;
-        friend class Character;
         friend class Scene;
         friend class Trigger;
 
         struct Link
         {
-            const Module*       module;
-            Actor*              actor;
-            physics::Body*      body;
-            physics::Character* character;   // Null for bodies and triggers
+            const Module*        module;
+            Actor*               actor;
+            physics::Body*       body;
+            physics::MobileBody* mobile;   // The same one, null without a mass
         };
 
         Physics();
@@ -60,12 +59,12 @@ namespace ethyn
 
         physics::Body& addBody(const Module& module, Actor& actor, const Shape& shape);
         physics::Body& addTrigger(const Module& module, Actor& actor, const Shape& shape);
-        physics::Character& addCharacter(const Module& module, Actor& actor, const CharacterSettings& settings);
-        void link(const Module& module, Actor& actor, physics::Body& body, physics::Character* character);
+        physics::MobileBody& addMobileBody(const Module& module, Actor& actor, const Shape& shape, const BodySettings& settings);
+        void link(const Module& module, Actor& actor, physics::Body& body, physics::MobileBody* mobile);
         void remove(const physics::Body& body);
 
         void step(float dt);
-        void showTeleports();   // Draws the characters moved by hand at once, instead of gliding
+        void showTeleports();   // Draws the mobile bodies moved by hand at once, instead of gliding
 
         std::unique_ptr<physics::World> world_;
         std::vector<Link> links_;

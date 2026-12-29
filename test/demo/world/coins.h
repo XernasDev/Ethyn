@@ -49,7 +49,7 @@ public:
 
     void onContact(ethyn::Actor& other) override
     {
-        if (!other.get<ethyn::Character>()) return;
+        if (other.name() != "Player") return;
 
         ethyn::Actor& icon = scene().find("Hud")->addChild("Coin icon");
         icon.transform.position = { 40.0f + 40.0f * static_cast<float>(number_), 40.0f, 1.0f };

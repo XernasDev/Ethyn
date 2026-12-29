@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "physics/simulation/body.h"
-#include "physics/simulation/character.h"
+#include "physics/simulation/mobile_body.h"
 
 namespace ethyn::physics
 {
@@ -27,7 +27,7 @@ namespace ethyn::physics
 
         Body& addStatic(const Shape& shape, Vector3 position, Quaternion rotation = {});
         Body& addTrigger(const Shape& shape, Vector3 position, Quaternion rotation = {});
-        Character& addCharacter(const CharacterSettings& settings, Vector3 position);
+        MobileBody& addMobile(const Shape& shape, const BodySettings& settings, Vector3 position, Quaternion rotation = {});
 
         void remove(const Body& body);
 
@@ -50,12 +50,12 @@ namespace ethyn::physics
         };
 
         Body& add(std::unique_ptr<Body> body);
-        std::vector<Body*> obstaclesNear(const Character& character, float reach) const;
-        void collectContacts(Character& character, Vector3 start);
+        std::vector<Body*> obstaclesNear(const MobileBody& mobile, float reach) const;
+        void collectContacts(MobileBody& mobile);
 
         std::vector<std::unique_ptr<Body>> bodies_;
         std::vector<std::unique_ptr<Body>> removedBodies_;   // Kept alive until the callbacks are done
-        std::vector<Character*> characters_;
+        std::vector<MobileBody*> mobiles_;
         std::vector<Contact> contacts_;          // Already notified
         std::vector<Contact> currentContacts_;
         float gravity_   = 9.81f;

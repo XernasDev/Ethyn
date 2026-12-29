@@ -27,12 +27,12 @@ namespace ethyn::physics
         return add(std::unique_ptr<Body>(new Body(shape, position, rotation, true)));
     }
 
-    Character& World::addCharacter(const CharacterSettings& settings, Vector3 position)
+    MobileBody& World::addMobile(const Shape& shape, const BodySettings& settings, Vector3 position, Quaternion rotation)
     {
-        auto character = std::unique_ptr<Character>(new Character(settings, position));
-        Character& ref = *character;
-        add(std::move(character));
-        characters_.push_back(&ref);
+        auto mobile = std::unique_ptr<MobileBody>(new MobileBody(shape, settings, position, rotation));
+        MobileBody& ref = *mobile;
+        add(std::move(mobile));
+        mobiles_.push_back(&ref);
         return ref;
     }
 
@@ -50,7 +50,10 @@ namespace ethyn::physics
         });
         if (found == bodies_.end()) return;
 
-        std::erase(characters_, &body);
+        std::erase(mobiles_, &body);
+        for (MobileBody* mobile : mobiles_)
+            if (mobile->support_ == &body) mobile->support_ = nullptr;
+
         const auto involvesBody = [&body](const Contact& contact)
         {
             return contact.first == &body || contact.second == &body;
@@ -65,17 +68,18 @@ namespace ethyn::physics
     std::optional<RayHit> World::raycast(Vector3 origin, Vector3 direction, float maxDistance) const
     {
         const Vector3 displacement = normalized(direction) * maxDistance;
-        const Probe point{ origin };
+        Collider point;
+        point.center = origin;
 
         std::optional<RayHit> nearest;
         for (const auto& body : bodies_)
         {
             if (body->trigger_ || !body->enabled) continue;
 
-            const Collider collider = makeCollider(body->shape_, body->shapeTransform());
+            const Collider collider = body->collider();
             if (measureGap(point, collider).distance <= 0.0f) continue;
 
-            const auto hit = castProbe(point, displacement, collider);
+            const auto hit = cast(point, displacement, collider);
             if (!hit) continue;
 
             const float distance = hit->fraction * maxDistance;
@@ -96,63 +100,67 @@ namespace ethyn::physics
         if (dt <= 0.0f) return;
 
         currentContacts_.clear();
-        for (Character* character : characters_)
+
+        // From bottom to top, so that a body moves after the one that carries it.
+        std::ranges::stable_sort(mobiles_, {}, [](const MobileBody* mobile) { return mobile->position_.y; });
+        for (MobileBody* mobile : mobiles_)
+            mobile->previousPosition_ = mobile->position_;
+
+        for (MobileBody* mobile : mobiles_)
         {
-            if (!character->enabled)
-            {
-                character->previousPosition_ = character->position_;
-                continue;
-            }
+            if (!mobile->enabled) continue;
 
-            const Vector3 start = character->position_;
-            const float speed = length(character->walkVelocity_) + length(character->momentum_) + gravity_ * dt;
-            const float reach = speed * dt + 2.0f * character->settings_.stepHeight + character->settings_.height;
+            mobile->step(dt, gravity_, obstaclesNear(*mobile, mobile->reach(dt, gravity_)));
+            collectContacts(*mobile);
+        }
 
-            character->step(dt, gravity_, obstaclesNear(*character, reach));
-            collectContacts(*character, start);
+        for (const auto& body : bodies_)
+        {
+            const bool mobile = std::ranges::contains(mobiles_, body.get());
+            if (!mobile) body->previousPosition_ = body->position_;
+            body->previousRotation_ = body->rotation_;
         }
     }
 
-    std::vector<Body*> World::obstaclesNear(const Character& character, float reach) const
+    std::vector<Body*> World::obstaclesNear(const MobileBody& mobile, float reach) const
     {
-        const Vector3 center = character.shapeTransform().position;
         std::vector<Body*> obstacles;
         for (const auto& body : bodies_)
         {
-            if (body->trigger_ || !body->enabled || areTogether(*body, character)) continue;
+            if (body->trigger_ || !body->enabled || areTogether(*body, mobile)) continue;
 
-            const Collider collider = makeCollider(body->shape_, body->shapeTransform());
-            if (length(collider.center - center) <= collider.boundingRadius() + reach)
+            if (length(body->position_ - mobile.position_) <= body->collider().boundingRadius() + reach)
                 obstacles.push_back(body.get());
         }
         return obstacles;
     }
 
-    void World::collectContacts(Character& character, Vector3 start)
+    void World::collectContacts(MobileBody& mobile)
     {
         const auto addContact = [&](Body* other)
         {
-            const Contact contact{ &character, other }, mirrored{ other, &character };
+            const Contact contact{ &mobile, other }, mirrored{ other, &mobile };
             if (!std::ranges::contains(currentContacts_, contact) && !std::ranges::contains(currentContacts_, mirrored))
                 currentContacts_.push_back(contact);
         };
 
-        const Probe before = character.probeAt(start);
-        const Probe after  = character.probeAt(character.position_);
+        const Collider after = mobile.collider();
+        Collider before = after;
+        before.center = mobile.previousPosition_;
 
-        for (Body* body : character.touched_)
+        for (Body* body : mobile.touched_)
             addContact(body);
-        for (Body* body : character.obstacles_)
-            if (measureGap(after, makeCollider(body->shape_, body->shapeTransform())).distance <= touchDistance)
+        for (Body* body : mobile.obstacles_)
+            if (measureGap(after, body->collider()).distance <= touchDistance)
                 addContact(body);
 
         for (const auto& body : bodies_)
         {
-            if (!body->trigger_ || !body->enabled || areTogether(*body, character)) continue;
+            if (!body->trigger_ || !body->enabled || areTogether(*body, mobile)) continue;
 
-            const Collider collider = makeCollider(body->shape_, body->shapeTransform());
-            const bool inside = measureGap(after, collider).distance <= 0.0f;
-            if (inside || castProbe(before, character.position_ - start, collider))
+            const Collider zone = body->collider();
+            const bool inside = measureGap(after, zone).distance <= 0.0f;
+            if (inside || cast(before, mobile.position_ - mobile.previousPosition_, zone))
                 addContact(body.get());
         }
     }

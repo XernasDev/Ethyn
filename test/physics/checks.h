@@ -9,9 +9,9 @@
 #include "physics/simulation/world.h"
 
 using namespace ethyn::physics;
+using ethyn::BodySettings;
 using ethyn::Box;
 using ethyn::Capsule;
-using ethyn::CharacterSettings;
 using ethyn::Quaternion;
 using ethyn::Sphere;
 using ethyn::Vector3;
@@ -35,6 +35,20 @@ inline void run(World& world, float seconds)
 {
     const int steps = static_cast<int>(std::lround(seconds / step));
     for (int i = 0; i < steps; ++i) world.step(step);
+}
+
+inline constexpr float playerHeight = 1.8f;
+
+inline MobileBody& addPlayer(World& world, Vector3 feet = {})
+{
+    const Capsule shape { playerHeight, 0.3f };
+    const BodySettings settings { .mass = 70.0f, .stepHeight = 0.3f };
+    return world.addMobile(shape, settings, feet + Vector3{ 0.0f, playerHeight * 0.5f, 0.0f });
+}
+
+inline Vector3 feet(const MobileBody& player)
+{
+    return player.position() - Vector3{ 0.0f, playerHeight * 0.5f, 0.0f };
 }
 
 inline void addFloor(World& world)

@@ -7,7 +7,7 @@
 
 #include "demo/shapes.h"
 
-// A lift that carries the player, and a pad that throws them in the air.
+// A lift and a shuttle that carry the player and the crates, and a pad that throws them in the air.
 
 class Lift : public ethyn::Module
 {
@@ -28,6 +28,25 @@ private:
     float time_   = 0.0f;
 };
 
+class Shuttle : public ethyn::Module
+{
+public:
+    explicit Shuttle(float distance) : distance_(distance) {}
+
+    void onStart() override { middle_ = actor().transform.position.x; }
+
+    void onFixedUpdate(float step) override
+    {
+        time_ += step;
+        actor().transform.position.x = middle_ + distance_ * 0.5f * std::sin(time_ * 0.5f);
+    }
+
+private:
+    float distance_;
+    float middle_ = 0.0f;
+    float time_   = 0.0f;
+};
+
 class JumpPad : public ethyn::Module
 {
 public:
@@ -35,11 +54,8 @@ public:
 
     void onContact(ethyn::Actor& other) override
     {
-        if (auto* character = other.get<ethyn::Character>())
-        {
-            character->launch({ 0.0f, 9.0f, 0.0f });
-            sound_.play({ .pitch = 0.7f });
-        }
+        other.get<ethyn::Body>()->setVelocity({ 0.0f, 9.0f, 0.0f });
+        sound_.play({ .pitch = 0.7f });
     }
 
 private:
@@ -52,6 +68,12 @@ inline void addLift(ethyn::Scene& scene)
     lift.add<Lift>(3.0f);
 
     addSign(scene, "Lift", { 8.0f, 0.6f, -3.2f });
+}
+
+inline void addShuttle(ethyn::Scene& scene)
+{
+    ethyn::Actor& shuttle = addBlock(scene, "Shuttle", { 0.0f, 0.1f, 9.0f }, { 3.0f, 0.2f, 3.0f }, ethyn::colors::skyBlue);
+    shuttle.add<Shuttle>(12.0f);
 }
 
 inline void addJumpPad(ethyn::Scene& scene, const ethyn::Sound& sound)
@@ -69,5 +91,6 @@ inline void addJumpPad(ethyn::Scene& scene, const ethyn::Sound& sound)
 inline void addMachines(ethyn::Scene& scene, const ethyn::Sound& sound)
 {
     addLift(scene);
+    addShuttle(scene);
     addJumpPad(scene, sound);
 }

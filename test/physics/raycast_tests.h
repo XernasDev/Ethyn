@@ -11,9 +11,9 @@ inline void testRaycast()
     Body& box = world.addStatic(Box{ { 1.0f, 1.0f, 1.0f } }, { 5.0f, 1.0f, 0.0f }, Quaternion::fromEuler(0.0f, 45.0f, 0.0f));
     Body& ball = world.addStatic(Sphere{ 1.0f }, { 0.0f, 1.0f, 10.0f });
     world.addTrigger(Box{}, { 2.0f, 1.0f, 0.0f });
-    Character& player = world.addCharacter({}, {});
+    MobileBody& player = addPlayer(world);
 
-    const Vector3 eyes = player.position() + Vector3{ 0.0f, 1.0f, 0.0f };
+    const Vector3 eyes = feet(player) + Vector3{ 0.0f, 1.0f, 0.0f };
     const auto boxHit = world.raycast(eyes, { 1.0f, 0.0f, 0.0f }, 100.0f);
     check(boxHit && boxHit->body == &box, "a ray ignores triggers and its own character");
     if (boxHit) checkNear(boxHit->distance, 5.0f - std::sqrt(0.5f), 0.001f, "ray distance to a rotated box");

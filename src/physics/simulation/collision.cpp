@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 #include "math/math3d.h"
 #include "physics/simulation/constants.h"
@@ -100,6 +101,167 @@ namespace ethyn::physics
             const Vector3 point = collider.center + rotate(start, collider.rotation) + worldNormal * depth;
             return { -depth - margins, worldNormal, worldNormal, point };
         }
+
+        // A sphere, a capsule or a point, as opposed to a box.
+        bool isRound(const Collider& collider)
+        {
+            return collider.halfExtents.x == 0.0f && collider.halfExtents.z == 0.0f;
+        }
+
+        Gap measureRoundGap(const Collider& round, const Collider& obstacle)
+        {
+            const Quaternion toLocal = conjugate(obstacle.rotation);
+            const Vector3 halfSegment = rotate({ 0.0f, round.halfExtents.y, 0.0f }, round.rotation);
+            const Vector3 start   = rotate(round.center - halfSegment - obstacle.center, toLocal);
+            const Vector3 segment = rotate(halfSegment * 2.0f, toLocal);
+
+            const Vector3 inner   = closestOnSegment(start, segment, obstacle.halfExtents);
+            const Vector3 closest = closestInBox(inner, obstacle.halfExtents);
+            const float margins   = round.margin + obstacle.margin;
+            const float distance  = length(inner - closest);
+
+            if (distance == 0.0f)
+                return measureOverlap(start, start + segment, margins, obstacle);
+
+            const Vector3 normal = rotate((inner - closest) * (1.0f / distance), obstacle.rotation);
+            const Vector3 surfaceNormal = obstacle.margin > 0.0f ? normal : surfaceNormalAt(closest, inner, obstacle);
+            const Vector3 point = obstacle.center + rotate(closest, obstacle.rotation) + normal * obstacle.margin;
+            return { distance - margins, normal, surfaceNormal, point };
+        }
+
+        using BoxAxes = std::array<Vector3, 3>;
+
+        BoxAxes axesOf(const Collider& box)
+        {
+            return { rotate({ 1.0f, 0.0f, 0.0f }, box.rotation),
+                     rotate({ 0.0f, 1.0f, 0.0f }, box.rotation),
+                     rotate({ 0.0f, 0.0f, 1.0f }, box.rotation) };
+        }
+
+        float extentAlong(Vector3 direction, const BoxAxes& axes, Vector3 halfExtents)
+        {
+            return std::fabs(dot(axes[0], direction)) * halfExtents.x
+                 + std::fabs(dot(axes[1], direction)) * halfExtents.y
+                 + std::fabs(dot(axes[2], direction)) * halfExtents.z;
+        }
+
+        // How far apart two boxes are, seen along one direction.
+        struct Separation
+        {
+            Vector3 normal;      // From the obstacle to the mover
+            float   offset;      // Between the centers
+            float   extents;     // Of both boxes
+
+            float distance() const { return offset - extents; }
+        };
+
+        // Two boxes are apart as soon as they are along a face normal, or along the cross product of two edges.
+        std::vector<Separation> separationsOf(const Collider& mover, const Collider& obstacle)
+        {
+            const BoxAxes moverAxes = axesOf(mover), obstacleAxes = axesOf(obstacle);
+            std::vector<Separation> separations;
+            separations.reserve(15);
+
+            const auto add = [&](Vector3 direction)
+            {
+                const float offset = dot(mover.center - obstacle.center, direction);
+                const float extents = extentAlong(direction, moverAxes, mover.halfExtents)
+                                    + extentAlong(direction, obstacleAxes, obstacle.halfExtents);
+                separations.push_back({ offset < 0.0f ? -direction : direction, std::fabs(offset), extents });
+            };
+
+            for (const Vector3 axis : obstacleAxes) add(axis);
+            for (const Vector3 axis : moverAxes) add(axis);
+            for (const Vector3 moverEdge : moverAxes)
+            {
+                for (const Vector3 obstacleEdge : obstacleAxes)
+                {
+                    const Vector3 direction = cross(moverEdge, obstacleEdge);
+                    const bool parallel = length(direction) < parallelTolerance;
+                    if (!parallel) add(normalized(direction));
+                }
+            }
+            return separations;
+        }
+
+        // The faces come first in the list, so they win over the edges when both are as far.
+        const Separation& widest(const std::vector<Separation>& separations)
+        {
+            const Separation* best = &separations.front();
+            for (const Separation& separation : separations)
+                if (separation.distance() > best->distance() + contactTolerance) best = &separation;
+            return *best;
+        }
+
+        Gap toGap(const Separation& separation, const Collider& mover, const Collider& obstacle)
+        {
+            const Vector3 local = rotate(mover.center - obstacle.center, conjugate(obstacle.rotation));
+            const Vector3 point = obstacle.center + rotate(closestInBox(local, obstacle.halfExtents), obstacle.rotation);
+            return { separation.distance(), separation.normal, separation.normal, point };
+        }
+
+        std::optional<CastHit> castBox(const Collider& mover, Vector3 displacement, const Collider& obstacle)
+        {
+            const float minClosing = length(displacement) * slidingTolerance;
+            const std::vector<Separation> separations = separationsOf(mover, obstacle);
+
+            const Separation* last = nullptr;   // The last direction along which they meet
+            float enter = 0.0f, leave = 1.0f;
+            for (const Separation& separation : separations)
+            {
+                const float closing = -dot(displacement, separation.normal);
+                const bool apart = separation.distance() > -seamTolerance;
+                if (apart && closing <= minClosing) return std::nullopt;
+
+                if (closing > 0.0f)
+                    leave = std::min(leave, (separation.offset + separation.extents) / closing);
+                else if (closing < 0.0f)
+                    leave = std::min(leave, separation.distance() / closing);
+
+                if (!apart) continue;
+                const float meeting = std::max(separation.distance(), 0.0f) / closing;
+                if (last && meeting <= enter) continue;
+                enter = meeting;
+                last  = &separation;
+            }
+
+            const bool overlapping = !last;
+            if (overlapping)
+            {
+                last = &widest(separations);
+                if (-dot(displacement, last->normal) <= minClosing) return std::nullopt;
+            }
+            else if (enter >= leave) return std::nullopt;
+
+            Collider met = mover;
+            met.center = mover.center + displacement * enter;
+            return CastHit{ enter, toGap(*last, met, obstacle) };
+        }
+
+        // Shapes are convex: the mover cannot touch one before crossing the plane that separates
+        // them, so it can safely move up to that plane, then measure again.
+        std::optional<CastHit> castRound(Collider mover, Vector3 displacement, const Collider& obstacle)
+        {
+            const Vector3 start = mover.center;
+            const float minClosing = length(displacement) * slidingTolerance;
+
+            float fraction = 0.0f;
+            Gap gap = measureGap(mover, obstacle);
+            for (int i = 0; i < maxCastIterations; ++i)
+            {
+                const float closing = -dot(displacement, gap.normal);
+                const bool touching = gap.distance <= contactTolerance;
+                if (closing <= (touching ? minClosing : 0.0f)) return std::nullopt;
+                if (touching) break;
+
+                fraction += gap.distance / closing;
+                if (fraction >= 1.0f) return std::nullopt;
+
+                mover.center = start + displacement * fraction;
+                gap = measureGap(mover, obstacle);
+            }
+            return CastHit{ fraction, gap };
+        }
     }
 
     float Collider::boundingRadius() const
@@ -123,48 +285,19 @@ namespace ethyn::physics
         return collider;
     }
 
-    Gap measureGap(const Probe& probe, const Collider& collider)
+    Gap measureGap(const Collider& mover, const Collider& obstacle)
     {
-        const Quaternion toLocal = conjugate(collider.rotation);
-        const Vector3 start   = rotate(probe.bottom - collider.center, toLocal);
-        const Vector3 segment = rotate({ 0.0f, probe.length, 0.0f }, toLocal);
+        if (isRound(mover)) return measureRoundGap(mover, obstacle);
+        if (!isRound(obstacle)) return toGap(widest(separationsOf(mover, obstacle)), mover, obstacle);
 
-        const Vector3 inner   = closestOnSegment(start, segment, collider.halfExtents);
-        const Vector3 closest = closestInBox(inner, collider.halfExtents);
-        const float margins   = probe.radius + collider.margin;
-        const float distance  = length(inner - closest);
-
-        if (distance == 0.0f)
-            return measureOverlap(start, start + segment, margins, collider);
-
-        const Vector3 normal = rotate((inner - closest) * (1.0f / distance), collider.rotation);
-        const Vector3 surfaceNormal = collider.margin > 0.0f ? normal : surfaceNormalAt(closest, inner, collider);
-        const Vector3 point = collider.center + rotate(closest, collider.rotation) + normal * collider.margin;
-        return { distance - margins, normal, surfaceNormal, point };
+        const Gap reversed = measureRoundGap(obstacle, mover);
+        const Vector3 point = reversed.point + reversed.normal * reversed.distance;
+        return { reversed.distance, -reversed.normal, -reversed.normal, point };
     }
 
-    // Shapes are convex: the probe cannot touch one before crossing the plane that separates
-    // them, so it can safely move up to that plane, then measure again.
-    std::optional<ProbeHit> castProbe(Probe probe, Vector3 displacement, const Collider& collider)
+    std::optional<CastHit> cast(const Collider& mover, Vector3 displacement, const Collider& obstacle)
     {
-        const Vector3 start = probe.bottom;
-        const float minClosing = length(displacement) * slidingTolerance;
-
-        float fraction = 0.0f;
-        Gap gap = measureGap(probe, collider);
-        for (int i = 0; i < maxCastIterations; ++i)
-        {
-            const float closing = -dot(displacement, gap.normal);
-            const bool touching = gap.distance <= contactTolerance;
-            if (closing <= (touching ? minClosing : 0.0f)) return std::nullopt;
-            if (touching) break;
-
-            fraction += gap.distance / closing;
-            if (fraction >= 1.0f) return std::nullopt;
-
-            probe.bottom = start + displacement * fraction;
-            gap = measureGap(probe, collider);
-        }
-        return ProbeHit{ fraction, gap };
+        const bool betweenBoxes = !isRound(mover) && !isRound(obstacle);
+        return betweenBoxes ? castBox(mover, displacement, obstacle) : castRound(mover, displacement, obstacle);
     }
 }
