@@ -30,7 +30,7 @@ private:
 inline void addPause(ethyn::Actor& hud)
 {
     ethyn::Actor& message = hud.addChild("Pause message");
-    message.transform.position = { 640.0f, 300.0f, 0.0f };
+    message.transform.position = { 640.0f, 180.0f, 0.0f };
     auto& messageText = message.add<ethyn::Text>("Paused", 60.0f, ethyn::colors::white);
 
     ethyn::Actor& help = hud.addChild("Pause help");
