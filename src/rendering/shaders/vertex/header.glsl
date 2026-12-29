@@ -8,6 +8,7 @@ layout(location = 2) in vec3 vertexNormal;
 uniform mat4 modelViewProjection;
 uniform mat4 model;
 uniform mat4 normalMatrix;
+uniform vec2 textureRepeat;
 
 out vec3 worldPosition;
 out vec3 normal;
@@ -17,7 +18,7 @@ void placeVertex(vec3 localPosition, vec3 localNormal)
 {
     worldPosition = vec3(model * vec4(localPosition, 1.0));
     normal = mat3(normalMatrix) * localNormal;
-    uv = vertexUv;
+    uv = vertexUv * textureRepeat;
     gl_Position = modelViewProjection * vec4(localPosition, 1.0);
 }
 

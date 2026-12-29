@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <utility>
 
+#include <ethyn/math/vector2.h>
 #include <ethyn/rendering/material/color.h>
 #include <ethyn/rendering/material/texture.h>
 #include <ethyn/rendering/shader.h>
@@ -52,6 +53,7 @@ namespace ethyn
         void apply(ShaderInputs& inputs) const override
         {
             inputs.set("baseTexture", texture);
+            inputs.set("textureRepeat", repeat);
             inputs.set("baseColor", tint);
         }
 
@@ -59,6 +61,7 @@ namespace ethyn
 
         Texture texture;
         Color   tint = colors::white;
+        Vector2 repeat { 1.0f, 1.0f };   // Times the image fits in the shape, for a texture loaded with TextureOptions::repeat
     };
 
     // Your own shader and the values of its uniforms, without writing a material class.
