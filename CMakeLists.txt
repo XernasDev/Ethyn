@@ -76,6 +76,7 @@ add_library(ethyn STATIC
     src/rendering/camera.cpp
     src/rendering/matrices.cpp
     src/rendering/model.cpp
+    src/rendering/multisampled_framebuffer.cpp
     src/rendering/render.cpp
     src/rendering/render_pass.cpp
     src/rendering/rendering_module.cpp
