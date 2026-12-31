@@ -1,6 +1,5 @@
 #include "rendering/render_pass.h"
 
-#include <array>
 #include <utility>
 
 #include <raymath.h>
@@ -113,11 +112,7 @@ namespace ethyn
             ShaderAccess::setValue(shader, "lightColors", lightColors_.data(), SHADER_UNIFORM_VEC3, lightCount);
         }
 
-        ShaderInputs inputs = ShaderAccess::inputs(shader);
-        inputs.set("baseColor", colors::white);
-        inputs.set("baseTexture", Texture{});
-        inputs.set("textureRepeat", Vector2{ 1.0f, 1.0f });
-        return inputs;
+        return ShaderAccess::defaultInputs(shader);
     }
 
     void RenderPass::setModelColors(ShaderInputs& inputs, const ::Model& model, int meshIndex) const
@@ -130,15 +125,10 @@ namespace ethyn
 
     void RenderPass::drawMesh(const Mesh& mesh, const ::Model& model, const Shader& shader, const Transform& transform) const
     {
-        std::array<MaterialMap, raylibMaterialMaps> noMaps{};
-        ::Material material{};
-        material.shader = toRaylib(shader);
-        material.maps   = noMaps.data();
-
         Matrix matrix = MatrixMultiply(model.transform, toMatrix(transform));
         if (camera_.projection.type == Projection::Type::Screen)   // Y points down there, keep models upright
             matrix = MatrixMultiply(MatrixScale(1.0f, -1.0f, 1.0f), matrix);
 
-        DrawMesh(mesh, material, matrix);
+        ModelAccess::drawMesh(mesh, shader, matrix);
     }
 }

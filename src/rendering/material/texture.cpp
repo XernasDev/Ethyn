@@ -4,6 +4,7 @@
 #include <format>
 #include <map>
 #include <stdexcept>
+#include <utility>
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -32,8 +33,8 @@ namespace ethyn
 
         std::vector<Texture> copyAreas(const std::vector<Vector2>& corners, Vector2 areaSize) const;
 
-        Texture2D texture;
-        TextureOptions options;
+        mutable Texture2D texture;         // Only a Render changes them
+        mutable TextureOptions options;
     };
 
     namespace
@@ -139,5 +140,35 @@ namespace ethyn
     Texture2D TextureAccess::raylibTexture(const Texture& texture)
     {
         return texture.data_ ? texture.data_->texture : Texture2D{};
+    }
+
+    Texture TextureAccess::fromRaylib(const Texture2D& image, const TextureOptions& options)
+    {
+        Texture2D configured = image;
+        applyOptions(configured, options);
+
+        Texture texture;
+        texture.data_ = std::make_shared<const Texture::Data>(configured, options);
+        return texture;
+    }
+
+    Texture TextureAccess::keepingAlive(std::shared_ptr<const void> owner, const Texture& texture)
+    {
+        Texture shared;
+        shared.data_ = std::shared_ptr<const Texture::Data>(std::move(owner), texture.data_.get());
+        return shared;
+    }
+
+    void TextureAccess::replaceImage(const Texture& texture, const Texture2D& image)
+    {
+        UnloadTexture(texture.data_->texture);
+        texture.data_->texture = image;
+        applyOptions(texture.data_->texture, texture.data_->options);
+    }
+
+    void TextureAccess::setFilter(const Texture& texture, TextureFilter filter)
+    {
+        texture.data_->options.filter = filter;
+        applyOptions(texture.data_->texture, texture.data_->options);
     }
 }

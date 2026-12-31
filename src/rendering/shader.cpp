@@ -85,6 +85,15 @@ namespace ethyn
             TraceLog(LOG_WARNING, "ethyn::Shader: '%s' does not use '%s'", shader.data_->name.c_str(), name.c_str());
     }
 
+    ShaderInputs ShaderAccess::defaultInputs(const Shader& shader)
+    {
+        ShaderInputs inputs(shader);
+        inputs.set("baseColor", colors::white);
+        inputs.set("baseTexture", Texture{});
+        inputs.set("textureRepeat", Vector2{ 1.0f, 1.0f });
+        return inputs;
+    }
+
     void ShaderAccess::setValue(const Shader& shader, const std::string& name, const void* value, int type, int count)
     {
         const int location = shader.data_->location(name);
@@ -114,6 +123,12 @@ namespace ethyn
             cache = shader.data_;
         }
         return shader;
+    }
+
+    Shader ShaderAccess::straightAlpha()
+    {
+        static std::weak_ptr<const Shader::Data> cache;
+        return builtIn(cache, shaders::straightAlphaFragment, "straight alpha");
     }
 
     Shader Shader::flat()

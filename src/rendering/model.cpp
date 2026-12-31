@@ -1,6 +1,7 @@
 #include <ethyn/rendering/model.h>
 
 #include <algorithm>
+#include <array>
 #include <span>
 #include <stdexcept>
 
@@ -9,6 +10,7 @@
 #include "core/resource_cache.h"
 #include "rendering/constants.h"
 #include "rendering/model_access.h"
+#include "rendering/shader_access.h"
 
 namespace ethyn
 {
@@ -92,6 +94,16 @@ namespace ethyn
     const ::Model& ModelAccess::raylibModel(const Model& model)
     {
         return model.data_->model;
+    }
+
+    void ModelAccess::drawMesh(const Mesh& mesh, const Shader& shader, const Matrix& matrix)
+    {
+        std::array<MaterialMap, raylibMaterialMaps> noMaps{};
+        ::Material material{};
+        material.shader = toRaylib(shader);
+        material.maps   = noMaps.data();
+
+        DrawMesh(mesh, material, matrix);
     }
 
     Model ModelAccess::fromMesh(const Mesh& mesh)

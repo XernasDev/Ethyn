@@ -12,4 +12,6 @@ namespace ethyn::shaders
     inline constexpr const char* flatFragment = R"glsl(@FRAGMENT_FLAT@)glsl";
 
     inline constexpr const char* litFragment = R"glsl(@FRAGMENT_LIT@)glsl";
+
+    inline constexpr const char* straightAlphaFragment = R"glsl(@FRAGMENT_STRAIGHT_ALPHA@)glsl";
 }

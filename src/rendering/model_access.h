@@ -7,6 +7,7 @@
 #include <ethyn/math/vector2.h>
 #include <ethyn/math/vector3.h>
 #include <ethyn/rendering/model.h>
+#include <ethyn/rendering/shader.h>
 
 namespace ethyn
 {
@@ -21,6 +22,7 @@ namespace ethyn
     struct ModelAccess
     {
         static const ::Model& raylibModel(const Model& model);
+        static void drawMesh(const Mesh& mesh, const Shader& shader, const Matrix& matrix);
         static Model fromMesh(const Mesh& mesh);
         static Model fromGeometry(const Geometry& geometry);
     };

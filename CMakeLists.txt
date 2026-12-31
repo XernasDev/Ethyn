@@ -24,7 +24,7 @@ endif()
 set(ETHYN_SHADERS ${CMAKE_CURRENT_SOURCE_DIR}/src/rendering/shaders)
 set(ETHYN_GENERATED ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
-foreach(shader vertex/header vertex/default fragment/header fragment/flat fragment/lit)
+foreach(shader vertex/header vertex/default fragment/header fragment/flat fragment/lit fragment/straight_alpha)
     string(REPLACE "/" "_" variable ${shader})
     string(TOUPPER ${variable} variable)
     file(READ ${ETHYN_SHADERS}/${shader}.glsl ${variable})
