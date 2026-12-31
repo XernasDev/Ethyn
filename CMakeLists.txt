@@ -37,7 +37,6 @@ add_library(ethyn STATIC
     src/core/engine.cpp
     src/core/fixed_step_time.cpp
     src/core/logging.cpp
-    src/core/surface.cpp
     src/core/window.cpp
 
     src/ecs/actor.cpp
@@ -73,17 +72,20 @@ add_library(ethyn STATIC
     src/text/text_layout.cpp
 
     src/rendering/camera.cpp
+    src/rendering/image_pass.cpp
     src/rendering/matrices.cpp
     src/rendering/model.cpp
     src/rendering/multisampled_framebuffer.cpp
     src/rendering/render.cpp
+    src/rendering/render_access.cpp
+    src/rendering/render_data.cpp
     src/rendering/render_pass.cpp
     src/rendering/rendering_module.cpp
     src/rendering/scene_renderer.cpp
     src/rendering/shader.cpp
     src/rendering/shader_inputs.cpp
     src/rendering/shapes.cpp
-    src/rendering/texture_object.cpp
+    src/rendering/texture_framebuffer.cpp
 
     src/rendering/material/material.cpp
     src/rendering/material/texture.cpp

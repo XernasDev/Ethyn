@@ -19,8 +19,8 @@ public:
         if (!ethyn::Input::hasPressed(ethyn::Key::F9)) return;
 
         ethyn::Render& render = scene().render();
-        render.paused   = !render.paused;
-        message_.active = render.paused;
+        render.setPaused(!render.isPaused());
+        message_.active = render.isPaused();
     }
 
 private:

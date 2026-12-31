@@ -2,23 +2,27 @@
 
 #include <concepts>
 #include <memory>
-#include <optional>
 #include <utility>
 
-#include <ethyn/core/surface_object.h>
 #include <ethyn/ecs/scene.h>
 #include <ethyn/math/vector2.h>
 #include <ethyn/rendering/material/color.h>
+#include <ethyn/rendering/material/material.h>
+#include <ethyn/rendering/material/texture.h>
 
 namespace ethyn
 {
-    class Render : public SurfaceObject
+    // Lightweight handle, like Texture. The engine runs its scene and draws it into a texture, to display in another scene.
+    // It lives as long as one of its copies or its texture is used.
+    class Render
     {
     public:
         Render(int width, int height);
-        ~Render() override;
 
-        // Called from the running scene, the change waits for the end of the current update.
+        Render(const Render& other);
+        Render& operator=(const Render& other);
+
+        // Called while the engine runs the scenes, replacing one waits for the end of the current update.
         template <std::derived_from<Scene> T, class... Args>
         T& setScene(Args&&... args)
         {
@@ -29,40 +33,44 @@ namespace ethyn
         }
 
         void clearScene();
-        Scene* scene() const { return scene_.get(); }
+        Scene* scene() const;
+
+        Texture texture() const;   // Always shows the last image, whatever changes in the render
+
+        // Redraws the image of the scene through a shader, which finds it in baseTexture.
+        template <std::derived_from<Material> T>
+        void setMaterial(T material) { changeMaterial(std::make_unique<T>(std::move(material))); }
+
+        void clearMaterial();
+
+        template <std::derived_from<Material> T>
+        T* material() const { return dynamic_cast<T*>(currentMaterial()); }
 
         int width() const;
         int height() const;
+        void setResolution(int width, int height);   // The render of the window stops following its size, and is stretched
 
-        void setClearColor(Color color) { clearColor_ = color; }
-        Color clearColor() const { return clearColor_; }
+        void setClearColor(Color color);
+        Color clearColor() const;
 
         void setAntialiasing(bool enabled);   // On by default, turn it off to keep the hard edges of pixel art
         bool antialiasing() const;
 
-        Vector2 toLocal(Vector2 windowPoint) const;
-        void resizeTexture(int width, int height);
+        void setPaused(bool paused);   // Keeps displaying the scene, and only runs the modules with runsWhenPaused
+        bool isPaused() const;
 
-        void fixedUpdate(float step) override;
-        void update(float dt) override;
-        void render() override;
-        void draw() const override;
-
-        bool paused = false;   // Keeps displaying the scene, and only runs the modules with runsWhenPaused
+        Vector2 toLocal(Vector2 windowPoint) const;   // For the render of the window
 
     private:
-        struct Target;
+        friend struct RenderAccess;
+        struct Data;
+
+        explicit Render(std::shared_ptr<Data> data);
 
         void changeScene(std::unique_ptr<Scene> scene);
-        void applySceneChange();
+        void changeMaterial(std::unique_ptr<Material> material);
+        Material* currentMaterial() const;
 
-        template <class Call>
-        void runScene(const Call& call);
-
-        std::unique_ptr<Target> target_;
-        std::unique_ptr<Scene> scene_;
-        std::optional<std::unique_ptr<Scene>> nextScene_;
-        bool sceneRunning_ = false;
-        Color clearColor_ = colors::blank;
+        std::shared_ptr<Data> data_;
     };
 }

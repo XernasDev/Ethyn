@@ -54,7 +54,7 @@ namespace ethyn
 
     void Scene::runUpdate(float dt)
     {
-        const bool paused = render_->paused;   // Changed by a module, it only counts from the next frame
+        const bool paused = render_->isPaused();   // Changed by a module, it only counts from the next frame
 
         if (!paused) stepFraction_ = fixed_step_time::fraction();
         root_->start();

@@ -1,6 +1,8 @@
 #pragma once
 
-#include <ethyn/core/surface.h>
+#include <optional>
+
+#include <ethyn/rendering/render.h>
 
 namespace ethyn
 {
@@ -13,8 +15,8 @@ namespace ethyn
         Window(const Window&) = delete;
         Window& operator=(const Window&) = delete;
 
-        Surface& surface() { return surface_; }
-        const Surface& surface() const { return surface_; }
+        Render& render() { return *render_; }   // Fills the window and follows its size
+        const Render& render() const { return *render_; }
 
         int width() const;
         int height() const;
@@ -25,6 +27,6 @@ namespace ethyn
         static bool isFullscreen();
 
     private:
-        Surface surface_;
+        std::optional<Render> render_;   // Only exists while the window is open
     };
 }

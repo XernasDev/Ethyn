@@ -49,4 +49,9 @@ namespace ethyn
         }
         std::unreachable();
     }
+
+    Matrix towardsTexture(const Matrix& projection)
+    {
+        return MatrixMultiply(projection, MatrixScale(1.0f, -1.0f, 1.0f));
+    }
 }

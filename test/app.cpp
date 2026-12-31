@@ -11,12 +11,8 @@ int main()
     {
         ethyn::Window window("Ethyn demo", 1280, 720, true);
 
-        auto& render = window.surface().add<ethyn::Render>(1280, 720);
-        render.setClearColor(ethyn::Color{ 150, 185, 220, 255 });
-        render.setScene<DemoScene>();
-        render.onResize = [&render](int width, int height) {
-            render.resizeTexture(width, height);
-        };
+        window.render().setClearColor(ethyn::Color{ 150, 185, 220, 255 });
+        window.render().setScene<DemoScene>();
 
         ethyn::Engine engine(window);
         return engine.run();

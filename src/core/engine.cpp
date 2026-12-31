@@ -10,6 +10,7 @@
 #include "core/fixed_step_time.h"
 #include "core/logging.h"
 #include "input/fixed_step_input.h"
+#include "rendering/render_access.h"
 
 namespace ethyn
 {
@@ -34,21 +35,11 @@ namespace ethyn
     int Engine::run() const
     {
         SetTargetFPS(targetFps_);
-        Surface& surface = window_.surface();
-        int width = window_.width();
-        int height = window_.height();
-        surface.resize(width, height);
 
         float pendingTime = 0.0f;
         while (!stopRequested && !window_.shouldClose())
         {
-            // IsWindowResized can miss Window::setFullscreen, which resizes in the middle of a frame.
-            if (window_.width() != width || window_.height() != height)
-            {
-                width = window_.width();
-                height = window_.height();
-                surface.resize(width, height);
-            }
+            RenderAccess::followWindow(window_.render());
 
             const float frameTime = GetFrameTime();
             pendingTime += std::min(frameTime, maxCatchUpTime);
@@ -57,18 +48,18 @@ namespace ethyn
             while (pendingTime >= fixedStep_)
             {
                 fixed_step_input::beginStep();
-                surface.fixedUpdate(fixedStep_);
+                RenderAccess::fixedUpdateAll(fixedStep_);
                 fixed_step_input::endStep();
                 pendingTime -= fixedStep_;
             }
             fixed_step_time::setFraction(pendingTime / fixedStep_);
 
-            surface.update(frameTime);
+            RenderAccess::updateAll(frameTime);
             Mixer::update();
-            surface.render();
+            RenderAccess::drawAll();
 
             BeginDrawing();
-            surface.draw();
+            RenderAccess::drawOnWindow(window_.render());
             if (showFps_) DrawFPS(10, 10);
             EndDrawing();
         }

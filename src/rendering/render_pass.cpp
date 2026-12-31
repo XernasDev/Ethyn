@@ -46,7 +46,7 @@ namespace ethyn
         rlEnableDepthTest();
         rlDisableBackfaceCulling();   // A flipped or turned flat shape stays visible
         rlSetMatrixModelview(view_);
-        rlSetMatrixProjection(projectionMatrix(camera));
+        rlSetMatrixProjection(towardsTexture(projectionMatrix(camera)));
 
         // Keeps the opacity of the render texture right where transparent colors overlap.
         rlSetBlendFactorsSeparate(RL_SRC_ALPHA, RL_ONE_MINUS_SRC_ALPHA, RL_ONE, RL_ONE_MINUS_SRC_ALPHA, RL_FUNC_ADD, RL_FUNC_ADD);

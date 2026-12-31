@@ -86,8 +86,7 @@ int main()
 {
     ethyn::Window window("My game", 1280, 720);
 
-    auto& render = window.surface().add<ethyn::Render>(1280, 720);
-    render.setScene<MyScene>();
+    window.render().setScene<MyScene>();
 
     ethyn::Engine engine(window);
     return engine.run();

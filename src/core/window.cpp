@@ -6,6 +6,7 @@
 
 #include "core/logging.h"
 #include "core/require_window.h"
+#include "rendering/render_access.h"
 
 namespace ethyn
 {
@@ -22,11 +23,13 @@ namespace ethyn
             throw std::runtime_error("ethyn::Window: failed to create the window");
 
         SetExitKey(KEY_NULL);   // raylib closes the window on Escape by default
+        render_.emplace(width, height);
     }
 
     Window::~Window()
     {
-        surface_.clear();   // The scenes release their resources while the window still exists
+        RenderAccess::clearAll();   // The scenes release their resources while the window still exists
+        render_.reset();
         CloseWindow();
     }
 

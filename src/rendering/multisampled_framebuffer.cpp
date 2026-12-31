@@ -60,6 +60,8 @@ namespace ethyn
 
     MultisampledFramebuffer::~MultisampledFramebuffer()
     {
+        if (!IsWindowReady()) return;   // closing the window already freed it
+
         rlUnloadFramebuffer(target_.id);   // Also deletes its depth buffer
         deleteBuffer(colorBuffer_);
     }

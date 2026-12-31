@@ -6,13 +6,14 @@ namespace ethyn
     class RunningFlag
     {
     public:
-        explicit RunningFlag(bool& flag) : flag_(flag) { flag_ = true; }
-        ~RunningFlag() { flag_ = false; }
+        explicit RunningFlag(bool& flag) : flag_(flag), previous_(flag) { flag_ = true; }
+        ~RunningFlag() { flag_ = previous_; }
 
         RunningFlag(const RunningFlag&) = delete;
         RunningFlag& operator=(const RunningFlag&) = delete;
 
     private:
         bool& flag_;
+        bool previous_;
     };
 }

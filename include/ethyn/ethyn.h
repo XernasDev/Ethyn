@@ -8,8 +8,6 @@
 #include <ethyn/audio/sound_source.h>
 #include <ethyn/core/engine.h>
 #include <ethyn/core/error.h>
-#include <ethyn/core/surface.h>
-#include <ethyn/core/surface_object.h>
 #include <ethyn/core/window.h>
 #include <ethyn/ecs/actor.h>
 #include <ethyn/ecs/module.h>
@@ -35,6 +33,5 @@
 #include <ethyn/rendering/render.h>
 #include <ethyn/rendering/rendering_module.h>
 #include <ethyn/rendering/shader.h>
-#include <ethyn/rendering/texture_object.h>
 #include <ethyn/text/font.h>
 #include <ethyn/text/text.h>
